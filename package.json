@@ -1,0 +1,18 @@
+{
+  "name": "smart-campus-availability",
+  "version": "0.12.0",
+  "private": true,
+  "type": "module",
+  "description": "Smart Campus room availability checker (Practice #12, code-based): static page implementing the shared contract, with Vitest tests",
+  "scripts": {
+    "test": "vitest run",
+    "serve": "node serve.js",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "globals": "^15.15.0",
+    "vitest": "^5.1.1"
+  }
+}

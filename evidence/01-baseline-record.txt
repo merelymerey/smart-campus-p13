@@ -1,0 +1,24 @@
+# Task 1 — baseline record (2026-12-01 14:56:36 +0500)
+source: ~/Downloads/SE-Practice-12 (merelymerey/smart-campus-p12), final-p12 = 74854b9a95c8f7b2e1a0265cce70486dc0c4735b
+copied: code-based/* -> repository root, contract/* -> contract/
+only edit to copied code: path '../contract/' -> './contract/' in contract.js (comment) and contract.test.js
+node v25.6.1, npm 11.9.0
+
+## sha256 of the frozen rule/data files (identical to Practice #12)
+16c497cb7c026ce866d473b563d319db24b0d8be603dd3a659e409e22e95e35e  validation.js
+25527269b799002c94a9e78194220d8d77df4e05a49e9c020579ea68072eaa2c  booking.test.js
+4595bca9c09e570326c254bbd8e4c61e7d73efbaa7d925e2e05841a6d66d9d3b  data.js
+
+## $ git check-ignore -v node_modules .env .DS_Store
+.gitignore:2:node_modules/	node_modules
+.gitignore:9:.env	.env
+.gitignore:15:.DS_Store	.DS_Store
+
+## tracked files matching node_modules|.env|.pem|.key|.log|.DS_Store (expected: none)
+none
+
+## secret pattern scan over tracked files except package-lock.json (matches are documentation only)
+.gitignore:8:# secrets: never commit
+AGENTS.md:17:5. The page must stay purely static: no server-side logic, no API calls, no secrets.
+README.md:58:## Secrets and generated files
+README.md:60:There are no secrets in this project. `.gitignore` excludes `node_modules/`, tool caches, logs,
