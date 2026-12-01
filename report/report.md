@@ -10,8 +10,9 @@ one small change went through the whole team cycle: issue → branch → commits
 review → tests. The change improves the message for a request longer than 120 minutes and adds
 regression tests for 0, 120 and 121 minutes. Booking decisions and booking data are unchanged.
 
-**Status when this report was built (1 December 2026, 15:21): NO MERGE yet.** Pull request #4 is
-open, the `test` check is green, and the review by Bisakal Tomiris is requested but not yet given.
+**Status when this report was built (1 December 2026, 16:30): NO MERGE yet.** Pull request #4 is
+open and the `test` check is green. Bisakal Tomiris reviewed it at 15:55 with four comments, two of
+them questions, and I answered all four at 16:28. Her review is a "Comment" review, not an approval.
 `main` is protected, so the merge is not possible before a human approval. Sections 6 and 9 say
 exactly what is done and what is pending. Nothing below is invented.
 
@@ -41,8 +42,13 @@ The practice was done as a pair, with one author and one independent reviewer, a
 | Bakhytzhan Merey, 24B030999 | `merelymerey` | author: repository, issues, branch, commits, pull request, answers to the review | owner of the repository, author of Issues #1–#3 and pull request #4 |
 | Bisakal Tomiris, 24B031713 | `Bisakal-Tomiris` | reviewer: reads the diff against the acceptance criteria, leaves comments and records the decision; co-owner of Issue #2 | collaborator with write access (invitation accepted on 1 December 2026), requested reviewer of pull request #4, assignee of Issue #2 |
 
-The reviewer's comments and decision are her own work from her own account. When this report was
-built they were not on the pull request yet (section 6), so they are not shown here.
+The reviewer's comments are her own work from her own account and are quoted in section 6.
+
+**Rotation of roles.** The slides ask the pair to rotate author and reviewer. The second half, my
+review of a change by Bisakal Tomiris in her repository
+`Bisakal-Tomiris/smart-campus-availability-checker`, is not done: when this report was built that
+repository had one commit on `main` and no issue, branch or pull request, so there was nothing to
+review. No review of her work is shown or claimed here.
 
 # 1. Task 1 — Repository and baseline
 
@@ -158,12 +164,24 @@ Bakhytzhan Merey is the author and does not approve it; the review is requested 
 
 # 6. Task 6 — Human code review
 
-**Pending.** Bisakal Tomiris was invited to the repository at 15:18, accepted the invitation and is
-the requested reviewer of pull request #4.
-When this report was built there was no human review on the pull request yet, so there are no
-reviewer comments, author answers or decision to show. I will not write them on her
-behalf. This section is to be completed with the two or more reviewer comments, my answers, any
-update of the branch and the decision.
+Bisakal Tomiris (`Bisakal-Tomiris`) reviewed pull request #4 from her own account on
+1 December 2026 at 15:55. She left four inline comments on the diff; two contain a question.
+I answered all four at 16:28. Her comments are quoted as written.
+
+| # | File and line | Reviewer comment | Author answer | Branch change |
+|-|-----|-----------|-----------|---|
+| 1 | `contract.js:17` (the new `TOO_LONG` text) | "Clear and actionable validation message! Including the entered {duration} alongside the 1 to 120 minutes limit directly satisfies AC2 and AC6" | Agreed; that was the goal of Issue #1: the old text did not show what was entered. | none |
+| 2 | `contract.js:66` (`result()`) | "Good defensive check: String(duration) runs only after input validation confirms a whole number, preventing any unvalidated input interpolation. Quick check: have we verified that duration = 120 still takes the normal MESSAGES[reasonCode] branch without triggering TOO_LONG?" | Yes, in two tests: "121 is rejected, 120 is allowed" (rule 5) and "120 minutes is still allowed" (regression block), which expects the whole `AVAILABLE` result with its unchanged text. | none needed |
+| 3 | `contract.test.js:28` (`messageFor`) | "Good catch noting in the comment that messageFor mirrors contract.js while the hardcoded assertions below provide an independent check. This ensures a typo in the shared message template won't mask a broken UI message" | The comment came from AI finding T1; the written-out texts in the regression block are the real check. | none |
+| 4 | `contract.test.js:185` (regression block) | "Great regression block covering the exact boundary cases (0, 120, and 121 minutes) and asserting the literal string […]. Can you confirm this block also asserts that freshBookings() / existing bookings remain unmodified after the rejected 121-minute call (AC5)?" | Yes: the test "bookings are unchanged after 0, 120 and 121 minute checks" (`contract.test.js:252`) checks a mutable array and the frozen `BOOKINGS` after the three calls. | none needed |
+
+Both questions were answered with a test that already exists, so no new commit was pushed; the
+head of the branch is still `01e1840` and the `test` check on it is green (109 / 109).
+
+**Decision recorded by the reviewer:** a "Comment" review. There is no approval, request for
+changes or rejection on the pull request yet, so the review gate is not satisfied (section 9).
+
+![Pull request #4: the reviewer's inline comments and the author's answers.](shots/gh-pr-review.png){width=52%}
 
 # 7. Task 7 — Simulated AI-agent review
 
@@ -213,25 +231,25 @@ Hypothetical; no background agent was run. Full text: `docs/08-background-agent-
 | Issue is clear and linked to the pull request | yes (#1, #2 → #4) |
 | Diff is focused; no secrets or unrelated changes | yes (one code file, tests, contract text, evidence) |
 | Required tests pass and evidence is visible | yes (109 / 109, CI `test` green) |
-| Reviewer questions are answered | pending: no human review yet |
-| Human reviewer approves before merge | **pending** |
+| Reviewer questions are answered | yes: four comments, four answers (section 6) |
+| Human reviewer approves before merge | **pending**: the review is a "Comment" review, not an approval |
 | Decision | **NO MERGE** for now |
 
 `main` is protected: pull request required, one approving review, `test` check required,
 conversations resolved, rules also apply to administrators. GitHub shows the pull request as
 "blocked, review required".
 
-Next steps: Bisakal Tomiris reviews pull request #4 with at least two comments
-and records a decision; I answer and update the branch if needed; after approval and a green check
-the pull request is merged, Issues #1 and #2 close automatically, and the final commit ID and
-history are added here.
+Next steps: Bisakal Tomiris reads the answers and records her decision (approve or request
+changes); after an approval and a green check the pull request is merged, Issues #1 and #2 close
+automatically, and the final commit ID and history are added here. Separately, when her repository
+has a pull request, I review it as the second half of the role rotation.
 
 # 10. Evidence matrix
 
 | Issue | Branch | Commits | Pull request | Reviewer | Test result |
 |---|---|---|---|---|---|
-| #1 feedback for duration > 120 | `fix/duration-feedback` | `5da0644`, `01e1840` | #4 | `Bisakal-Tomiris` (requested, pending) | before 94 / 94, after 109 / 109, CI green |
-| #2 regression test for 121 minutes | `fix/duration-feedback` | `f09ed2a`, `01e1840` | #4 | `Bisakal-Tomiris` (requested, pending) | 15 new tests pass; 4 of 4 mutants detected |
+| #1 feedback for duration > 120 | `fix/duration-feedback` | `5da0644`, `01e1840` | #4 | `Bisakal-Tomiris` (4 comments, answered; approval pending) | before 94 / 94, after 109 / 109, CI green |
+| #2 regression test for 121 minutes | `fix/duration-feedback` | `f09ed2a`, `01e1840` | #4 | `Bisakal-Tomiris` (4 comments, answered; approval pending) | 15 new tests pass; 4 of 4 mutants detected |
 | #3 npm audit advisory | none yet | none | none | none | not started (backlog) |
 
 Merge status: not merged.
@@ -246,5 +264,9 @@ Merge status: not merged.
   tests would still pass if the message were deleted. I had written that test and believed it.
 - **AI review is useful and not sufficient.** It was right about four real weaknesses and wrong
   in three details. Checking each claim took minutes and is what made the findings usable.
-- **What is still missing is the human part.** Until Bisakal Tomiris has read the diff and decided,
-  the cycle is not complete, and the report says so instead of showing a merge.
+- **The human review asked what the AI review did not.** Bisakal Tomiris asked whether 120 minutes
+  still takes the normal branch and whether the bookings are checked after a rejected 121-minute
+  call. Both were already tested, but I had to find the exact tests and point to them, which is
+  the evidence a reader of the pull request needs.
+- **What is still missing is the decision.** The review has comments and answers but no approval,
+  so the pull request stays open and the report says so instead of showing a merge.
