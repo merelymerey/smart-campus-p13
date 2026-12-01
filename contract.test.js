@@ -22,8 +22,13 @@ const freshBookings = () => [[600, 660]];
 const check = (overrides = {}) =>
   checkAvailability({ now: 540, start: 720, duration: 60, blocked: false, bookings: freshBookings(), ...overrides });
 
-function expectReason(result, reasonCode) {
-  expect(result).toEqual({ available: reasonCode === 'AVAILABLE', reasonCode, message: spec.messages[reasonCode] });
+// The contract message of a reasonCode; {duration} (rule 5 only) is the requested duration.
+// This reads the same template as contract.js, so it checks that code and contract agree, not that
+// the text is right. The written-out texts in the regression block below are the independent check.
+const messageFor = (reasonCode, duration) => spec.messages[reasonCode].replace('{duration}', String(duration));
+
+function expectReason(result, reasonCode, duration) {
+  expect(result).toEqual({ available: reasonCode === 'AVAILABLE', reasonCode, message: messageFor(reasonCode, duration) });
 }
 
 beforeEach(() => engine.validateAvailability.mockClear());
@@ -55,7 +60,7 @@ describe('common test inputs T1–T7b (from test-cases.json)', () => {
     const result = checkAvailability({ now: c.now, start: c.start, duration: c.duration, blocked: c.blocked, bookings: BOOKINGS });
     expect(result.available).toBe(c.available);
     expect(result.reasonCode).toBe(c.reasonCode);
-    expect(result.message).toBe(spec.messages[c.reasonCode]);
+    expect(result.message).toBe(messageFor(c.reasonCode, c.duration));
     expect(decisionLabel(result.reasonCode)).toBe(spec.decisions[c.reasonCode]);
   });
   test('T7 passes only if both adjacent rows pass', () => {
@@ -167,11 +172,89 @@ describe('rule 4: PAST_TIME (AC1)', () => {
 
 describe('rule 5: TOO_LONG (AC2)', () => {
   test('121 is rejected, 120 is allowed', () => {
-    expectReason(check({ start: 720, duration: 121 }), 'TOO_LONG');
+    expectReason(check({ start: 720, duration: 121 }), 'TOO_LONG', 121);
     expectReason(check({ start: 720, duration: 120 }), 'AVAILABLE');
   });
   test('beats BLOCKED and OVERLAP', () => {
-    expectReason(check({ start: 570, duration: 121, blocked: true }), 'TOO_LONG');
+    expectReason(check({ start: 570, duration: 121, blocked: true }), 'TOO_LONG', 121);
+  });
+});
+
+// Issue #2: regression tests for the duration limit. The expected texts are written out here
+// (not read from test-cases.json), so a change to the message or to the limit fails a test.
+describe('regression: duration 0, 120 and 121 minutes (Issue #1, Issue #2)', () => {
+  const TOO_LONG_121 = 'Duration is 121 minutes, but the maximum is 120. Enter a duration from 1 to 120 minutes.';
+
+  test('121 minutes: Invalid input, TOO_LONG, message names the request, the limit and the range', () => {
+    const result = check({ start: 720, duration: 121 });
+    expect(result).toEqual({ available: false, reasonCode: 'TOO_LONG', message: TOO_LONG_121 });
+    expect(decisionLabel(result.reasonCode)).toBe('Invalid input');
+  });
+  test('120 minutes is still allowed', () => {
+    expect(check({ start: 720, duration: 120 })).toEqual({
+      available: true, reasonCode: 'AVAILABLE', message: 'The room is available. No booking has been saved.',
+    });
+  });
+  test('0 minutes keeps its own message', () => {
+    expect(check({ start: 720, duration: 0 })).toEqual({
+      available: false, reasonCode: 'INVALID_DURATION', message: 'Duration must be greater than zero.',
+    });
+  });
+  test.each([122, 180, 719])('%i minutes: the message shows the requested duration', duration => {
+    const result = check({ start: 720, duration });
+    expect(result).toEqual({
+      available: false,
+      reasonCode: 'TOO_LONG',
+      message: `Duration is ${duration} minutes, but the maximum is 120. Enter a duration from 1 to 120 minutes.`,
+    });
+    expect(decisionLabel(result.reasonCode)).toBe('Invalid input');
+  });
+  test.each([' 121 ', '121.0', '1.21e2'])('typed text %j is shown as the number 121', text => {
+    expect(check({ start: 720, duration: parseMinutes(text) }).message).toBe(TOO_LONG_121);
+  });
+  test('text that is not a number never reaches the message', () => {
+    for (const text of ['121abc', '<b>121</b>', '121 minutes']) {
+      expectReason(check({ start: 720, duration: parseMinutes(text) }), 'INVALID_INPUT');
+    }
+  });
+  test('{duration} is filled in for TOO_LONG only, with a whole number', () => {
+    const withPlaceholder = Object.keys(MESSAGES).filter(code => MESSAGES[code].includes('{duration}'));
+    expect(withPlaceholder).toEqual(['TOO_LONG']);
+  });
+  test('no result ever shows the raw {duration} placeholder', () => {
+    const inputs = [
+      ...spec.cases,
+      { now: NaN }, { duration: NaN }, { duration: -5 }, { start: 1400, duration: 121 }, { start: 500, duration: 121 },
+      { duration: 121 }, { duration: 121, blocked: true }, { start: 630, duration: 121 },
+    ];
+    for (const input of inputs) expect(check(input).message, JSON.stringify(input)).not.toMatch(/[{}]/);
+  });
+  test('only the TOO_LONG text changed: the other seven messages are the Practice #12 texts', () => {
+    const { TOO_LONG, ...others } = MESSAGES;
+    expect(TOO_LONG).toBe('Duration is {duration} minutes, but the maximum is 120. Enter a duration from 1 to 120 minutes.');
+    expect(Object.keys(MESSAGES)).toHaveLength(8);
+    expect(others).toStrictEqual({
+      INVALID_INPUT: 'Enter whole minutes. Current time and start must be between 0 and 1439.',
+      INVALID_DURATION: 'Duration must be greater than zero.',
+      OUT_OF_DAY: 'The interval must end by 24:00 on the same day.',
+      PAST_TIME: 'Start must be after the supplied current time.',
+      ROOM_BLOCKED: 'This room is blocked and cannot be used.',
+      OVERLAP: 'This interval overlaps an existing booking.',
+      AVAILABLE: 'The room is available. No booking has been saved.',
+    });
+  });
+  test('overlap, blocked room and adjacent intervals decide as before', () => {
+    expectReason(check({ start: 630, duration: 60 }), 'OVERLAP');
+    expectReason(check({ start: 720, duration: 60, blocked: true }), 'ROOM_BLOCKED');
+    expectReason(check({ start: 660, duration: 60 }), 'AVAILABLE');
+    expectReason(check({ start: 570, duration: 30 }), 'AVAILABLE');
+  });
+  test('bookings are unchanged after 0, 120 and 121 minute checks', () => {
+    const bookings = [[600, 660]];
+    for (const duration of [0, 120, 121]) check({ start: 720, duration, bookings });
+    expect(bookings).toEqual([[600, 660]]);
+    for (const duration of [0, 120, 121]) check({ start: 720, duration, bookings: BOOKINGS });
+    expect(BOOKINGS).toEqual([[600, 660]]);
   });
 });
 
@@ -217,7 +300,7 @@ describe('rule order (one input violating several rules reports the earliest)', 
     ['4 before 5', { start: 500, duration: 121 }, 'PAST_TIME'],
     ['5 before 6', { duration: 121, blocked: true }, 'TOO_LONG'],
     ['6 before 7', { start: 630, blocked: true }, 'ROOM_BLOCKED'],
-  ])('%s', (_name, overrides, reasonCode) => expectReason(check(overrides), reasonCode));
+  ])('%s', (_name, overrides, reasonCode) => expectReason(check(overrides), reasonCode, overrides.duration));
 });
 
 describe('result shape and decision labels', () => {

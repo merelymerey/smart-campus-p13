@@ -14,7 +14,7 @@ export const MESSAGES = Object.freeze({
   INVALID_DURATION: 'Duration must be greater than zero.',
   OUT_OF_DAY: 'The interval must end by 24:00 on the same day.',
   PAST_TIME: 'Start must be after the supplied current time.',
-  TOO_LONG: 'Choose a duration of 120 minutes or less.',
+  TOO_LONG: 'Duration is {duration} minutes, but the maximum is 120. Enter a duration from 1 to 120 minutes.',
   ROOM_BLOCKED: 'This room is blocked and cannot be used.',
   OVERLAP: 'This interval overlaps an existing booking.',
   AVAILABLE: 'The room is available. No booking has been saved.',
@@ -59,8 +59,13 @@ export function parseMinutes(text) {
   return trimmed === '' ? NaN : Number(trimmed);
 }
 
-function result(reasonCode) {
-  return { available: reasonCode === 'AVAILABLE', reasonCode, message: MESSAGES[reasonCode] };
+// {duration} is filled in for TOO_LONG only. That result is reached after layer 1 has accepted
+// the duration as a whole number, so no free text and no unchecked value can enter a message.
+function result(reasonCode, duration) {
+  const message = reasonCode === 'TOO_LONG'
+    ? MESSAGES.TOO_LONG.replace('{duration}', String(duration))
+    : MESSAGES[reasonCode];
+  return { available: reasonCode === 'AVAILABLE', reasonCode, message };
 }
 
 const inDay = minute => minute >= 0 && minute < MINUTES_PER_DAY;
@@ -87,5 +92,5 @@ export function checkAvailability({ now, start, duration, blocked, bookings }) {
     // The engine returned something this contract does not know: never show "Available" by mistake.
     throw new Error(`Unexpected rule engine result: ${JSON.stringify(engine)}`);
   }
-  return result(reasonCode);
+  return result(reasonCode, duration);
 }

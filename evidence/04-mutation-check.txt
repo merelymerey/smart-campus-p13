@@ -1,0 +1,7 @@
+# Mutation check of the new regression tests (2026-12-01 14:58)
+Each mutant is a temporary edit of contract.js; the file is restored afterwards.
+- M1 old text restored ->       Tests  9 failed | 95 passed (104)
+- M2 placeholder not replaced ->       Tests  9 failed | 95 passed (104)
+- M3 wrong limit in text (121) ->       Tests  9 failed | 95 passed (104)
+- M4 duration - 1 shown ->       Tests  8 failed | 96 passed (104)
+- restored:       Tests  104 passed (104)

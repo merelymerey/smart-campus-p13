@@ -1,0 +1,183 @@
+diff --git a/contract.js b/contract.js
+index 633ecd1..9c427b3 100644
+--- a/contract.js
++++ b/contract.js
+@@ -14,7 +14,7 @@ export const MESSAGES = Object.freeze({
+   INVALID_DURATION: 'Duration must be greater than zero.',
+   OUT_OF_DAY: 'The interval must end by 24:00 on the same day.',
+   PAST_TIME: 'Start must be after the supplied current time.',
+-  TOO_LONG: 'Choose a duration of 120 minutes or less.',
++  TOO_LONG: 'Duration is {duration} minutes, but the maximum is 120. Enter a duration from 1 to 120 minutes.',
+   ROOM_BLOCKED: 'This room is blocked and cannot be used.',
+   OVERLAP: 'This interval overlaps an existing booking.',
+   AVAILABLE: 'The room is available. No booking has been saved.',
+@@ -59,8 +59,11 @@ export function parseMinutes(text) {
+   return trimmed === '' ? NaN : Number(trimmed);
+ }
+ 
+-function result(reasonCode) {
+-  return { available: reasonCode === 'AVAILABLE', reasonCode, message: MESSAGES[reasonCode] };
++// {duration} in a message is replaced by the requested duration. It is only reached after
++// layer 1 has accepted the duration as a whole number, so no free text enters the message.
++function result(reasonCode, duration) {
++  const message = MESSAGES[reasonCode].replace('{duration}', String(duration));
++  return { available: reasonCode === 'AVAILABLE', reasonCode, message };
+ }
+ 
+ const inDay = minute => minute >= 0 && minute < MINUTES_PER_DAY;
+@@ -87,5 +90,5 @@ export function checkAvailability({ now, start, duration, blocked, bookings }) {
+     // The engine returned something this contract does not know: never show "Available" by mistake.
+     throw new Error(`Unexpected rule engine result: ${JSON.stringify(engine)}`);
+   }
+-  return result(reasonCode);
++  return result(reasonCode, duration);
+ }
+diff --git a/contract.test.js b/contract.test.js
+index 33cf3de..8198cd5 100644
+--- a/contract.test.js
++++ b/contract.test.js
+@@ -22,8 +22,11 @@ const freshBookings = () => [[600, 660]];
+ const check = (overrides = {}) =>
+   checkAvailability({ now: 540, start: 720, duration: 60, blocked: false, bookings: freshBookings(), ...overrides });
+ 
+-function expectReason(result, reasonCode) {
+-  expect(result).toEqual({ available: reasonCode === 'AVAILABLE', reasonCode, message: spec.messages[reasonCode] });
++// The contract message of a reasonCode; {duration} (rule 5 only) is the requested duration.
++const messageFor = (reasonCode, duration) => spec.messages[reasonCode].replace('{duration}', String(duration));
++
++function expectReason(result, reasonCode, duration) {
++  expect(result).toEqual({ available: reasonCode === 'AVAILABLE', reasonCode, message: messageFor(reasonCode, duration) });
+ }
+ 
+ beforeEach(() => engine.validateAvailability.mockClear());
+@@ -55,7 +58,7 @@ describe('common test inputs T1–T7b (from test-cases.json)', () => {
+     const result = checkAvailability({ now: c.now, start: c.start, duration: c.duration, blocked: c.blocked, bookings: BOOKINGS });
+     expect(result.available).toBe(c.available);
+     expect(result.reasonCode).toBe(c.reasonCode);
+-    expect(result.message).toBe(spec.messages[c.reasonCode]);
++    expect(result.message).toBe(messageFor(c.reasonCode, c.duration));
+     expect(decisionLabel(result.reasonCode)).toBe(spec.decisions[c.reasonCode]);
+   });
+   test('T7 passes only if both adjacent rows pass', () => {
+@@ -167,11 +170,71 @@ describe('rule 4: PAST_TIME (AC1)', () => {
+ 
+ describe('rule 5: TOO_LONG (AC2)', () => {
+   test('121 is rejected, 120 is allowed', () => {
+-    expectReason(check({ start: 720, duration: 121 }), 'TOO_LONG');
++    expectReason(check({ start: 720, duration: 121 }), 'TOO_LONG', 121);
+     expectReason(check({ start: 720, duration: 120 }), 'AVAILABLE');
+   });
+   test('beats BLOCKED and OVERLAP', () => {
+-    expectReason(check({ start: 570, duration: 121, blocked: true }), 'TOO_LONG');
++    expectReason(check({ start: 570, duration: 121, blocked: true }), 'TOO_LONG', 121);
++  });
++});
++
++// Issue #2: regression tests for the duration limit. The expected texts are written out here
++// (not read from test-cases.json), so a change to the message or to the limit fails a test.
++describe('regression: duration 0, 120 and 121 minutes (Issue #1, Issue #2)', () => {
++  const TOO_LONG_121 = 'Duration is 121 minutes, but the maximum is 120. Enter a duration from 1 to 120 minutes.';
++
++  test('121 minutes: Invalid input, TOO_LONG, message names the request, the limit and the range', () => {
++    const result = check({ start: 720, duration: 121 });
++    expect(result).toEqual({ available: false, reasonCode: 'TOO_LONG', message: TOO_LONG_121 });
++    expect(decisionLabel(result.reasonCode)).toBe('Invalid input');
++  });
++  test('120 minutes is still allowed', () => {
++    expect(check({ start: 720, duration: 120 })).toEqual({
++      available: true, reasonCode: 'AVAILABLE', message: 'The room is available. No booking has been saved.',
++    });
++  });
++  test('0 minutes keeps its own message', () => {
++    expect(check({ start: 720, duration: 0 })).toEqual({
++      available: false, reasonCode: 'INVALID_DURATION', message: 'Duration must be greater than zero.',
++    });
++  });
++  test.each([122, 180, 719])('%i minutes: the message shows the requested duration', duration => {
++    const result = check({ start: 720, duration });
++    expect(result.reasonCode).toBe('TOO_LONG');
++    expect(result.message).toBe(`Duration is ${duration} minutes, but the maximum is 120. Enter a duration from 1 to 120 minutes.`);
++  });
++  test('no result ever shows the raw {duration} placeholder', () => {
++    const inputs = [
++      ...spec.cases,
++      { now: NaN }, { duration: NaN }, { duration: -5 }, { start: 1400, duration: 121 }, { start: 500, duration: 121 },
++      { duration: 121 }, { duration: 121, blocked: true }, { start: 630, duration: 121 },
++    ];
++    for (const input of inputs) expect(check(input).message, JSON.stringify(input)).not.toMatch(/[{}]/);
++  });
++  test('only the TOO_LONG text changed: the other seven messages are the Practice #12 texts', () => {
++    expect({ ...MESSAGES, TOO_LONG: undefined }).toEqual({
++      INVALID_INPUT: 'Enter whole minutes. Current time and start must be between 0 and 1439.',
++      INVALID_DURATION: 'Duration must be greater than zero.',
++      OUT_OF_DAY: 'The interval must end by 24:00 on the same day.',
++      PAST_TIME: 'Start must be after the supplied current time.',
++      TOO_LONG: undefined,
++      ROOM_BLOCKED: 'This room is blocked and cannot be used.',
++      OVERLAP: 'This interval overlaps an existing booking.',
++      AVAILABLE: 'The room is available. No booking has been saved.',
++    });
++  });
++  test('overlap, blocked room and adjacent intervals decide as before', () => {
++    expect(check({ start: 630, duration: 60 }).reasonCode).toBe('OVERLAP');
++    expect(check({ start: 720, duration: 60, blocked: true }).reasonCode).toBe('ROOM_BLOCKED');
++    expect(check({ start: 660, duration: 60 }).reasonCode).toBe('AVAILABLE');
++    expect(check({ start: 570, duration: 30 }).reasonCode).toBe('AVAILABLE');
++  });
++  test('bookings are unchanged after 0, 120 and 121 minute checks', () => {
++    const bookings = [[600, 660]];
++    for (const duration of [0, 120, 121]) check({ start: 720, duration, bookings });
++    expect(bookings).toEqual([[600, 660]]);
++    for (const duration of [0, 120, 121]) check({ start: 720, duration, bookings: BOOKINGS });
++    expect(BOOKINGS).toEqual([[600, 660]]);
+   });
+ });
+ 
+@@ -217,7 +280,7 @@ describe('rule order (one input violating several rules reports the earliest)',
+     ['4 before 5', { start: 500, duration: 121 }, 'PAST_TIME'],
+     ['5 before 6', { duration: 121, blocked: true }, 'TOO_LONG'],
+     ['6 before 7', { start: 630, blocked: true }, 'ROOM_BLOCKED'],
+-  ])('%s', (_name, overrides, reasonCode) => expectReason(check(overrides), reasonCode));
++  ])('%s', (_name, overrides, reasonCode) => expectReason(check(overrides), reasonCode, overrides.duration));
+ });
+ 
+ describe('result shape and decision labels', () => {
+diff --git a/contract/CONTRACT.md b/contract/CONTRACT.md
+index 8285b86..29b44ba 100644
+--- a/contract/CONTRACT.md
++++ b/contract/CONTRACT.md
+@@ -63,11 +63,15 @@ The order is the order of the frozen baseline rule engine (`validation.js`), whi
+ | 2 | `duration <= 0` | false | `INVALID_DURATION` | Invalid input | Duration must be greater than zero. |
+ | 3 | `start + duration > 1440` | false | `OUT_OF_DAY` | Invalid input | The interval must end by 24:00 on the same day. |
+ | 4 | `start <= now` | false | `PAST_TIME` | Invalid input | Start must be after the supplied current time. |
+-| 5 | `duration > 120` | false | `TOO_LONG` | Invalid input | Choose a duration of 120 minutes or less. |
++| 5 | `duration > 120` | false | `TOO_LONG` | Invalid input | Duration is `{duration}` minutes, but the maximum is 120. Enter a duration from 1 to 120 minutes. |
+ | 6 | `blocked` is true | false | `ROOM_BLOCKED` | Unavailable | This room is blocked and cannot be used. |
+ | 7 | some booking `[s, e)` has `start < e` and `s < start + duration` | false | `OVERLAP` | Unavailable | This interval overlaps an existing booking. |
+ | 8 | otherwise | true | `AVAILABLE` | Available | The room is available. No booking has been saved. |
+ 
++In the rule 5 message `{duration}` stands for the requested duration, so a 121-minute request shows
++"Duration is 121 minutes, but the maximum is 120. Enter a duration from 1 to 120 minutes."
++(changed in Practice #13, Issue #1; the earlier text was "Choose a duration of 120 minutes or less.").
++
+ AC mapping: AC1 → rule 4; AC2 → rules 2 and 5; AC3 → rule 7; AC4 → rule 6; AC5 → the decision
+ column and "bookings is read-only"; AC6 → rules 1–5 messages.
+ 
+@@ -89,3 +93,4 @@ Machine-readable copy: [`test-cases.json`](test-cases.json). `now = 540` (09:00)
+ 
+ T7 has two rows (both sides of the booking); it counts as one test and passes only if both pass.
+ The expected visible message for each case is the message of its `reasonCode` in the rules table.
++For T5 that is "Duration is 121 minutes, but the maximum is 120. Enter a duration from 1 to 120 minutes."
+diff --git a/contract/test-cases.json b/contract/test-cases.json
+index 4a35d84..fc6408a 100644
+--- a/contract/test-cases.json
++++ b/contract/test-cases.json
+@@ -6,7 +6,7 @@
+     "INVALID_DURATION": "Duration must be greater than zero.",
+     "OUT_OF_DAY": "The interval must end by 24:00 on the same day.",
+     "PAST_TIME": "Start must be after the supplied current time.",
+-    "TOO_LONG": "Choose a duration of 120 minutes or less.",
++    "TOO_LONG": "Duration is {duration} minutes, but the maximum is 120. Enter a duration from 1 to 120 minutes.",
+     "ROOM_BLOCKED": "This room is blocked and cannot be used.",
+     "OVERLAP": "This interval overlaps an existing booking.",
+     "AVAILABLE": "The room is available. No booking has been saved."

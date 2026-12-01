@@ -6,7 +6,7 @@
     "INVALID_DURATION": "Duration must be greater than zero.",
     "OUT_OF_DAY": "The interval must end by 24:00 on the same day.",
     "PAST_TIME": "Start must be after the supplied current time.",
-    "TOO_LONG": "Choose a duration of 120 minutes or less.",
+    "TOO_LONG": "Duration is {duration} minutes, but the maximum is 120. Enter a duration from 1 to 120 minutes.",
     "ROOM_BLOCKED": "This room is blocked and cannot be used.",
     "OVERLAP": "This interval overlaps an existing booking.",
     "AVAILABLE": "The room is available. No booking has been saved."
