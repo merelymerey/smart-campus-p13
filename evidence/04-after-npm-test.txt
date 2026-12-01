@@ -1,0 +1,114 @@
+$ npm test -- --reporter=verbose   # branch fix/duration-feedback
+
+ RUN  v5.1.1 <repository>
+
+ ✓ booking.test.js > validateAvailability (AC1–AC5) > T02 AC1: interval starting exactly at now is unavailable 1ms
+ ✓ booking.test.js > validateAvailability (AC1–AC5) > T03 AC1: zero-duration interval is unavailable 0ms
+ ✓ booking.test.js > validateAvailability (AC1–AC5) > T04 AC1: reversed interval (end before start) is unavailable 0ms
+ ✓ booking.test.js > validateAvailability (AC1–AC5) > T05 AC1: interval ending past day end (1441) is unavailable 0ms
+ ✓ booking.test.js > validateAvailability (AC1–AC5) > T16 AC1: fractional start (720.5) is unavailable, whole minutes only 0ms
+ ✓ booking.test.js > validateAvailability (AC1–AC5) > T17 AC1: interval ending exactly at midnight (1440) is available 0ms
+ ✓ booking.test.js > validateAvailability (AC1–AC5) > T18 AC1: interval starting one minute after now is available 0ms
+ ✓ booking.test.js > validateAvailability (AC1–AC5) > T06 AC2: exactly 120 minutes is available 0ms
+ ✓ booking.test.js > validateAvailability (AC1–AC5) > T07 AC2: 121 minutes is unavailable 0ms
+ ✓ booking.test.js > validateAvailability (AC1–AC5) > T13 AC3: otherwise valid interval in a blocked room is unavailable 0ms
+ ✓ booking.test.js > validateAvailability (AC1–AC5) > T01 AC4: touching after existing booking is available 0ms
+ ✓ booking.test.js > validateAvailability (AC1–AC5) > T08 AC4: touching before existing booking is available 0ms
+ ✓ booking.test.js > validateAvailability (AC1–AC5) > T09 AC4: partial overlap is unavailable 0ms
+ ✓ booking.test.js > validateAvailability (AC1–AC5) > T10 AC4: interval containing the existing booking is unavailable 0ms
+ ✓ booking.test.js > validateAvailability (AC1–AC5) > T11 AC4: interval inside the existing booking is unavailable 0ms
+ ✓ booking.test.js > validateAvailability (AC1–AC5) > T12 AC4: interval identical to the existing booking is unavailable 0ms
+ ✓ booking.test.js > validateAvailability (AC1–AC5) > T14 AC4: same interval with no existing bookings is available 0ms
+ ✓ booking.test.js > validateAvailability (AC1–AC5) > T19 AC4: overlap with a non-first booking in an unsorted list is unavailable 0ms
+ ✓ booking.test.js > validateAvailability (AC1–AC5) > T20 AC4: interval touching two neighbouring bookings is available 0ms
+ ✓ booking.test.js > validateAvailability (AC1–AC5) > T15 AC5: existing bookings are unchanged after an Unavailable and an Available call 1ms
+ ✓ booking.test.js > validateAvailability (AC1–AC5) > T15b AC5: result exposes exactly a boolean decision and a message 0ms
+ ✓ booking.test.js > validateAvailability (extra AC1 boundaries) > T21 AC1: interval starting before now is unavailable 0ms
+ ✓ booking.test.js > validateAvailability (extra AC1 boundaries) > T22 AC1: start 1 with now 0 is the lowest acceptable start 0ms
+ ✓ contract.test.js > fixed fictional data and message tables match the contract > room A204 with bookings [[600, 660]] 2ms
+ ✓ contract.test.js > fixed fictional data and message tables match the contract > bookings are deeply frozen 0ms
+ ✓ contract.test.js > fixed fictional data and message tables match the contract > messages and decision labels are exactly the contract tables 0ms
+ ✓ contract.test.js > fixed fictional data and message tables match the contract > decisionLabel rejects an unknown reasonCode 0ms
+ ✓ contract.test.js > common test inputs T1–T7b (from test-cases.json) > T1 valid free interval 0ms
+ ✓ contract.test.js > common test inputs T1–T7b (from test-cases.json) > T2 overlap with an existing booking 0ms
+ ✓ contract.test.js > common test inputs T1–T7b (from test-cases.json) > T3 blocked room 0ms
+ ✓ contract.test.js > common test inputs T1–T7b (from test-cases.json) > T4 duration = 0 0ms
+ ✓ contract.test.js > common test inputs T1–T7b (from test-cases.json) > T5 duration = 121 minutes 0ms
+ ✓ contract.test.js > common test inputs T1–T7b (from test-cases.json) > T6 past start time 0ms
+ ✓ contract.test.js > common test inputs T1–T7b (from test-cases.json) > T7a adjacent: starts when the booking ends 0ms
+ ✓ contract.test.js > common test inputs T1–T7b (from test-cases.json) > T7b adjacent: ends when the booking starts 0ms
+ ✓ contract.test.js > common test inputs T1–T7b (from test-cases.json) > T7 passes only if both adjacent rows pass 0ms
+ ✓ contract.test.js > T8: bookings unchanged after T1–T7b > a mutable copy deep-equals [[600, 660]] before and after all checks, same references 0ms
+ ✓ contract.test.js > T8: bookings unchanged after T1–T7b > the frozen data used by the page still deep-equals [[600, 660]] and is listed as 10:00–11:00 0ms
+ ✓ contract.test.js > delegation to the frozen rule engine > calls validateAvailability(start, start + duration, now, blocked, bookings) with the same bookings reference 0ms
+ ✓ contract.test.js > delegation to the frozen rule engine > every common case that passes layer 1 goes through the engine 0ms
+ ✓ contract.test.js > delegation to the frozen rule engine > an unknown engine result fails closed (throws) instead of reporting a decision 0ms
+ ✓ contract.test.js > rule 1: INVALID_INPUT > empty now 0ms
+ ✓ contract.test.js > rule 1: INVALID_INPUT > empty start 0ms
+ ✓ contract.test.js > rule 1: INVALID_INPUT > empty duration 0ms
+ ✓ contract.test.js > rule 1: INVALID_INPUT > fractional now 0ms
+ ✓ contract.test.js > rule 1: INVALID_INPUT > fractional start 0ms
+ ✓ contract.test.js > rule 1: INVALID_INPUT > fractional duration 0ms
+ ✓ contract.test.js > rule 1: INVALID_INPUT > string start 0ms
+ ✓ contract.test.js > rule 1: INVALID_INPUT > null duration 0ms
+ ✓ contract.test.js > rule 1: INVALID_INPUT > undefined now 0ms
+ ✓ contract.test.js > rule 1: INVALID_INPUT > Infinity start 0ms
+ ✓ contract.test.js > rule 1: INVALID_INPUT > now = -1 0ms
+ ✓ contract.test.js > rule 1: INVALID_INPUT > now = 1440 0ms
+ ✓ contract.test.js > rule 1: INVALID_INPUT > start = -1 0ms
+ ✓ contract.test.js > rule 1: INVALID_INPUT > start = 1440 0ms
+ ✓ contract.test.js > rule 1: INVALID_INPUT > boundaries 0 and 1439 are accepted for now and start 0ms
+ ✓ contract.test.js > rule 1: INVALID_INPUT > beats every later rule 0ms
+ ✓ contract.test.js > rule 2: INVALID_DURATION (AC2) > duration 0 0ms
+ ✓ contract.test.js > rule 2: INVALID_DURATION (AC2) > duration -1 0ms
+ ✓ contract.test.js > rule 2: INVALID_DURATION (AC2) > duration -120 0ms
+ ✓ contract.test.js > rule 2: INVALID_DURATION (AC2) > duration 1 is valid 0ms
+ ✓ contract.test.js > rule 2: INVALID_DURATION (AC2) > beats OUT_OF_DAY, PAST_TIME, BLOCKED and OVERLAP 0ms
+ ✓ contract.test.js > rule 3: OUT_OF_DAY > end 1441 is rejected, end 1440 (24:00) is allowed 0ms
+ ✓ contract.test.js > rule 3: OUT_OF_DAY > beats PAST_TIME, TOO_LONG and BLOCKED 0ms
+ ✓ contract.test.js > rule 4: PAST_TIME (AC1) > start equal to now is rejected, now + 1 is allowed 0ms
+ ✓ contract.test.js > rule 4: PAST_TIME (AC1) > beats TOO_LONG, BLOCKED and OVERLAP 0ms
+ ✓ contract.test.js > rule 5: TOO_LONG (AC2) > 121 is rejected, 120 is allowed 0ms
+ ✓ contract.test.js > rule 5: TOO_LONG (AC2) > beats BLOCKED and OVERLAP 0ms
+ ✓ contract.test.js > regression: duration 0, 120 and 121 minutes (Issue #1, Issue #2) > 121 minutes: Invalid input, TOO_LONG, message names the request, the limit and the range 0ms
+ ✓ contract.test.js > regression: duration 0, 120 and 121 minutes (Issue #1, Issue #2) > 120 minutes is still allowed 0ms
+ ✓ contract.test.js > regression: duration 0, 120 and 121 minutes (Issue #1, Issue #2) > 0 minutes keeps its own message 0ms
+ ✓ contract.test.js > regression: duration 0, 120 and 121 minutes (Issue #1, Issue #2) > 122 minutes: the message shows the requested duration 0ms
+ ✓ contract.test.js > regression: duration 0, 120 and 121 minutes (Issue #1, Issue #2) > 180 minutes: the message shows the requested duration 0ms
+ ✓ contract.test.js > regression: duration 0, 120 and 121 minutes (Issue #1, Issue #2) > 719 minutes: the message shows the requested duration 0ms
+ ✓ contract.test.js > regression: duration 0, 120 and 121 minutes (Issue #1, Issue #2) > no result ever shows the raw {duration} placeholder 0ms
+ ✓ contract.test.js > regression: duration 0, 120 and 121 minutes (Issue #1, Issue #2) > only the TOO_LONG text changed: the other seven messages are the Practice #12 texts 0ms
+ ✓ contract.test.js > regression: duration 0, 120 and 121 minutes (Issue #1, Issue #2) > overlap, blocked room and adjacent intervals decide as before 0ms
+ ✓ contract.test.js > regression: duration 0, 120 and 121 minutes (Issue #1, Issue #2) > bookings are unchanged after 0, 120 and 121 minute checks 0ms
+ ✓ contract.test.js > rule 6: ROOM_BLOCKED (AC4) > blocked room is unavailable even for a free interval 0ms
+ ✓ contract.test.js > rule 6: ROOM_BLOCKED (AC4) > beats OVERLAP 0ms
+ ✓ contract.test.js > rule 6: ROOM_BLOCKED (AC4) > blocked must be a real boolean 0ms
+ ✓ contract.test.js > rule 7: OVERLAP (AC3) > starts inside the booking 0ms
+ ✓ contract.test.js > rule 7: OVERLAP (AC3) > ends inside the booking 0ms
+ ✓ contract.test.js > rule 7: OVERLAP (AC3) > covers the booking 0ms
+ ✓ contract.test.js > rule 7: OVERLAP (AC3) > inside the booking 0ms
+ ✓ contract.test.js > rule 7: OVERLAP (AC3) > exactly the booking 0ms
+ ✓ contract.test.js > rule 7: OVERLAP (AC3) > one minute into the start 0ms
+ ✓ contract.test.js > rule 7: OVERLAP (AC3) > last minute of the booking 0ms
+ ✓ contract.test.js > rule 7: OVERLAP (AC3) > no overlap: touches the end (T7a) 0ms
+ ✓ contract.test.js > rule 7: OVERLAP (AC3) > no overlap: touches the start (T7b) 0ms
+ ✓ contract.test.js > rule 7: OVERLAP (AC3) > no overlap: well before 0ms
+ ✓ contract.test.js > rule 7: OVERLAP (AC3) > no overlap: well after 0ms
+ ✓ contract.test.js > rule 7: OVERLAP (AC3) > no bookings means no overlap 0ms
+ ✓ contract.test.js > rule 7: OVERLAP (AC3) > bookings must be an array 0ms
+ ✓ contract.test.js > rule order (one input violating several rules reports the earliest) > 1 before 2 0ms
+ ✓ contract.test.js > rule order (one input violating several rules reports the earliest) > 2 before 3 0ms
+ ✓ contract.test.js > rule order (one input violating several rules reports the earliest) > 3 before 4 0ms
+ ✓ contract.test.js > rule order (one input violating several rules reports the earliest) > 4 before 5 0ms
+ ✓ contract.test.js > rule order (one input violating several rules reports the earliest) > 5 before 6 0ms
+ ✓ contract.test.js > rule order (one input violating several rules reports the earliest) > 6 before 7 0ms
+ ✓ contract.test.js > result shape and decision labels > available is true only for AVAILABLE, labels map to the three decisions 0ms
+ ✓ contract.test.js > presentation helpers (DOM-free) > parseMinutes: empty or blank -> NaN, otherwise Number 0ms
+ ✓ contract.test.js > presentation helpers (DOM-free) > empty field text becomes INVALID_INPUT 0ms
+ ✓ contract.test.js > presentation helpers (DOM-free) > formatTime 0ms
+
+ Test Files  2 passed (2)
+      Tests  104 passed (104)
+   Start at  14:58:57
+   Duration  150ms (import 39%, tests 28%, transform 22%, worker 11%)
+

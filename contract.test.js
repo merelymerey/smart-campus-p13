@@ -178,6 +178,66 @@ describe('rule 5: TOO_LONG (AC2)', () => {
   });
 });
 
+// Issue #2: regression tests for the duration limit. The expected texts are written out here
+// (not read from test-cases.json), so a change to the message or to the limit fails a test.
+describe('regression: duration 0, 120 and 121 minutes (Issue #1, Issue #2)', () => {
+  const TOO_LONG_121 = 'Duration is 121 minutes, but the maximum is 120. Enter a duration from 1 to 120 minutes.';
+
+  test('121 minutes: Invalid input, TOO_LONG, message names the request, the limit and the range', () => {
+    const result = check({ start: 720, duration: 121 });
+    expect(result).toEqual({ available: false, reasonCode: 'TOO_LONG', message: TOO_LONG_121 });
+    expect(decisionLabel(result.reasonCode)).toBe('Invalid input');
+  });
+  test('120 minutes is still allowed', () => {
+    expect(check({ start: 720, duration: 120 })).toEqual({
+      available: true, reasonCode: 'AVAILABLE', message: 'The room is available. No booking has been saved.',
+    });
+  });
+  test('0 minutes keeps its own message', () => {
+    expect(check({ start: 720, duration: 0 })).toEqual({
+      available: false, reasonCode: 'INVALID_DURATION', message: 'Duration must be greater than zero.',
+    });
+  });
+  test.each([122, 180, 719])('%i minutes: the message shows the requested duration', duration => {
+    const result = check({ start: 720, duration });
+    expect(result.reasonCode).toBe('TOO_LONG');
+    expect(result.message).toBe(`Duration is ${duration} minutes, but the maximum is 120. Enter a duration from 1 to 120 minutes.`);
+  });
+  test('no result ever shows the raw {duration} placeholder', () => {
+    const inputs = [
+      ...spec.cases,
+      { now: NaN }, { duration: NaN }, { duration: -5 }, { start: 1400, duration: 121 }, { start: 500, duration: 121 },
+      { duration: 121 }, { duration: 121, blocked: true }, { start: 630, duration: 121 },
+    ];
+    for (const input of inputs) expect(check(input).message, JSON.stringify(input)).not.toMatch(/[{}]/);
+  });
+  test('only the TOO_LONG text changed: the other seven messages are the Practice #12 texts', () => {
+    expect({ ...MESSAGES, TOO_LONG: undefined }).toEqual({
+      INVALID_INPUT: 'Enter whole minutes. Current time and start must be between 0 and 1439.',
+      INVALID_DURATION: 'Duration must be greater than zero.',
+      OUT_OF_DAY: 'The interval must end by 24:00 on the same day.',
+      PAST_TIME: 'Start must be after the supplied current time.',
+      TOO_LONG: undefined,
+      ROOM_BLOCKED: 'This room is blocked and cannot be used.',
+      OVERLAP: 'This interval overlaps an existing booking.',
+      AVAILABLE: 'The room is available. No booking has been saved.',
+    });
+  });
+  test('overlap, blocked room and adjacent intervals decide as before', () => {
+    expect(check({ start: 630, duration: 60 }).reasonCode).toBe('OVERLAP');
+    expect(check({ start: 720, duration: 60, blocked: true }).reasonCode).toBe('ROOM_BLOCKED');
+    expect(check({ start: 660, duration: 60 }).reasonCode).toBe('AVAILABLE');
+    expect(check({ start: 570, duration: 30 }).reasonCode).toBe('AVAILABLE');
+  });
+  test('bookings are unchanged after 0, 120 and 121 minute checks', () => {
+    const bookings = [[600, 660]];
+    for (const duration of [0, 120, 121]) check({ start: 720, duration, bookings });
+    expect(bookings).toEqual([[600, 660]]);
+    for (const duration of [0, 120, 121]) check({ start: 720, duration, bookings: BOOKINGS });
+    expect(BOOKINGS).toEqual([[600, 660]]);
+  });
+});
+
 describe('rule 6: ROOM_BLOCKED (AC4)', () => {
   test('blocked room is unavailable even for a free interval', () => {
     expectReason(check({ blocked: true }), 'ROOM_BLOCKED');
