@@ -63,10 +63,14 @@ The order is the order of the frozen baseline rule engine (`validation.js`), whi
 | 2 | `duration <= 0` | false | `INVALID_DURATION` | Invalid input | Duration must be greater than zero. |
 | 3 | `start + duration > 1440` | false | `OUT_OF_DAY` | Invalid input | The interval must end by 24:00 on the same day. |
 | 4 | `start <= now` | false | `PAST_TIME` | Invalid input | Start must be after the supplied current time. |
-| 5 | `duration > 120` | false | `TOO_LONG` | Invalid input | Choose a duration of 120 minutes or less. |
+| 5 | `duration > 120` | false | `TOO_LONG` | Invalid input | Duration is `{duration}` minutes, but the maximum is 120. Enter a duration from 1 to 120 minutes. |
 | 6 | `blocked` is true | false | `ROOM_BLOCKED` | Unavailable | This room is blocked and cannot be used. |
 | 7 | some booking `[s, e)` has `start < e` and `s < start + duration` | false | `OVERLAP` | Unavailable | This interval overlaps an existing booking. |
 | 8 | otherwise | true | `AVAILABLE` | Available | The room is available. No booking has been saved. |
+
+In the rule 5 message `{duration}` stands for the requested duration, so a 121-minute request shows
+"Duration is 121 minutes, but the maximum is 120. Enter a duration from 1 to 120 minutes."
+(changed in Practice #13, Issue #1; the earlier text was "Choose a duration of 120 minutes or less.").
 
 AC mapping: AC1 → rule 4; AC2 → rules 2 and 5; AC3 → rule 7; AC4 → rule 6; AC5 → the decision
 column and "bookings is read-only"; AC6 → rules 1–5 messages.
@@ -89,3 +93,4 @@ Machine-readable copy: [`test-cases.json`](test-cases.json). `now = 540` (09:00)
 
 T7 has two rows (both sides of the booking); it counts as one test and passes only if both pass.
 The expected visible message for each case is the message of its `reasonCode` in the rules table.
+For T5 that is "Duration is 121 minutes, but the maximum is 120. Enter a duration from 1 to 120 minutes."

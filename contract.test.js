@@ -22,8 +22,11 @@ const freshBookings = () => [[600, 660]];
 const check = (overrides = {}) =>
   checkAvailability({ now: 540, start: 720, duration: 60, blocked: false, bookings: freshBookings(), ...overrides });
 
-function expectReason(result, reasonCode) {
-  expect(result).toEqual({ available: reasonCode === 'AVAILABLE', reasonCode, message: spec.messages[reasonCode] });
+// The contract message of a reasonCode; {duration} (rule 5 only) is the requested duration.
+const messageFor = (reasonCode, duration) => spec.messages[reasonCode].replace('{duration}', String(duration));
+
+function expectReason(result, reasonCode, duration) {
+  expect(result).toEqual({ available: reasonCode === 'AVAILABLE', reasonCode, message: messageFor(reasonCode, duration) });
 }
 
 beforeEach(() => engine.validateAvailability.mockClear());
@@ -55,7 +58,7 @@ describe('common test inputs T1–T7b (from test-cases.json)', () => {
     const result = checkAvailability({ now: c.now, start: c.start, duration: c.duration, blocked: c.blocked, bookings: BOOKINGS });
     expect(result.available).toBe(c.available);
     expect(result.reasonCode).toBe(c.reasonCode);
-    expect(result.message).toBe(spec.messages[c.reasonCode]);
+    expect(result.message).toBe(messageFor(c.reasonCode, c.duration));
     expect(decisionLabel(result.reasonCode)).toBe(spec.decisions[c.reasonCode]);
   });
   test('T7 passes only if both adjacent rows pass', () => {
@@ -167,11 +170,11 @@ describe('rule 4: PAST_TIME (AC1)', () => {
 
 describe('rule 5: TOO_LONG (AC2)', () => {
   test('121 is rejected, 120 is allowed', () => {
-    expectReason(check({ start: 720, duration: 121 }), 'TOO_LONG');
+    expectReason(check({ start: 720, duration: 121 }), 'TOO_LONG', 121);
     expectReason(check({ start: 720, duration: 120 }), 'AVAILABLE');
   });
   test('beats BLOCKED and OVERLAP', () => {
-    expectReason(check({ start: 570, duration: 121, blocked: true }), 'TOO_LONG');
+    expectReason(check({ start: 570, duration: 121, blocked: true }), 'TOO_LONG', 121);
   });
 });
 
@@ -217,7 +220,7 @@ describe('rule order (one input violating several rules reports the earliest)', 
     ['4 before 5', { start: 500, duration: 121 }, 'PAST_TIME'],
     ['5 before 6', { duration: 121, blocked: true }, 'TOO_LONG'],
     ['6 before 7', { start: 630, blocked: true }, 'ROOM_BLOCKED'],
-  ])('%s', (_name, overrides, reasonCode) => expectReason(check(overrides), reasonCode));
+  ])('%s', (_name, overrides, reasonCode) => expectReason(check(overrides), reasonCode, overrides.duration));
 });
 
 describe('result shape and decision labels', () => {
