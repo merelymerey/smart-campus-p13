@@ -59,10 +59,12 @@ export function parseMinutes(text) {
   return trimmed === '' ? NaN : Number(trimmed);
 }
 
-// {duration} in a message is replaced by the requested duration. It is only reached after
-// layer 1 has accepted the duration as a whole number, so no free text enters the message.
+// {duration} is filled in for TOO_LONG only. That result is reached after layer 1 has accepted
+// the duration as a whole number, so no free text and no unchecked value can enter a message.
 function result(reasonCode, duration) {
-  const message = MESSAGES[reasonCode].replace('{duration}', String(duration));
+  const message = reasonCode === 'TOO_LONG'
+    ? MESSAGES.TOO_LONG.replace('{duration}', String(duration))
+    : MESSAGES[reasonCode];
   return { available: reasonCode === 'AVAILABLE', reasonCode, message };
 }
 

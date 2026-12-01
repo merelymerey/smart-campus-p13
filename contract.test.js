@@ -23,6 +23,8 @@ const check = (overrides = {}) =>
   checkAvailability({ now: 540, start: 720, duration: 60, blocked: false, bookings: freshBookings(), ...overrides });
 
 // The contract message of a reasonCode; {duration} (rule 5 only) is the requested duration.
+// This reads the same template as contract.js, so it checks that code and contract agree, not that
+// the text is right. The written-out texts in the regression block below are the independent check.
 const messageFor = (reasonCode, duration) => spec.messages[reasonCode].replace('{duration}', String(duration));
 
 function expectReason(result, reasonCode, duration) {
@@ -200,8 +202,24 @@ describe('regression: duration 0, 120 and 121 minutes (Issue #1, Issue #2)', () 
   });
   test.each([122, 180, 719])('%i minutes: the message shows the requested duration', duration => {
     const result = check({ start: 720, duration });
-    expect(result.reasonCode).toBe('TOO_LONG');
-    expect(result.message).toBe(`Duration is ${duration} minutes, but the maximum is 120. Enter a duration from 1 to 120 minutes.`);
+    expect(result).toEqual({
+      available: false,
+      reasonCode: 'TOO_LONG',
+      message: `Duration is ${duration} minutes, but the maximum is 120. Enter a duration from 1 to 120 minutes.`,
+    });
+    expect(decisionLabel(result.reasonCode)).toBe('Invalid input');
+  });
+  test.each([' 121 ', '121.0', '1.21e2'])('typed text %j is shown as the number 121', text => {
+    expect(check({ start: 720, duration: parseMinutes(text) }).message).toBe(TOO_LONG_121);
+  });
+  test('text that is not a number never reaches the message', () => {
+    for (const text of ['121abc', '<b>121</b>', '121 minutes']) {
+      expectReason(check({ start: 720, duration: parseMinutes(text) }), 'INVALID_INPUT');
+    }
+  });
+  test('{duration} is filled in for TOO_LONG only, with a whole number', () => {
+    const withPlaceholder = Object.keys(MESSAGES).filter(code => MESSAGES[code].includes('{duration}'));
+    expect(withPlaceholder).toEqual(['TOO_LONG']);
   });
   test('no result ever shows the raw {duration} placeholder', () => {
     const inputs = [
@@ -212,22 +230,24 @@ describe('regression: duration 0, 120 and 121 minutes (Issue #1, Issue #2)', () 
     for (const input of inputs) expect(check(input).message, JSON.stringify(input)).not.toMatch(/[{}]/);
   });
   test('only the TOO_LONG text changed: the other seven messages are the Practice #12 texts', () => {
-    expect({ ...MESSAGES, TOO_LONG: undefined }).toEqual({
+    const { TOO_LONG, ...others } = MESSAGES;
+    expect(TOO_LONG).toBe('Duration is {duration} minutes, but the maximum is 120. Enter a duration from 1 to 120 minutes.');
+    expect(Object.keys(MESSAGES)).toHaveLength(8);
+    expect(others).toStrictEqual({
       INVALID_INPUT: 'Enter whole minutes. Current time and start must be between 0 and 1439.',
       INVALID_DURATION: 'Duration must be greater than zero.',
       OUT_OF_DAY: 'The interval must end by 24:00 on the same day.',
       PAST_TIME: 'Start must be after the supplied current time.',
-      TOO_LONG: undefined,
       ROOM_BLOCKED: 'This room is blocked and cannot be used.',
       OVERLAP: 'This interval overlaps an existing booking.',
       AVAILABLE: 'The room is available. No booking has been saved.',
     });
   });
   test('overlap, blocked room and adjacent intervals decide as before', () => {
-    expect(check({ start: 630, duration: 60 }).reasonCode).toBe('OVERLAP');
-    expect(check({ start: 720, duration: 60, blocked: true }).reasonCode).toBe('ROOM_BLOCKED');
-    expect(check({ start: 660, duration: 60 }).reasonCode).toBe('AVAILABLE');
-    expect(check({ start: 570, duration: 30 }).reasonCode).toBe('AVAILABLE');
+    expectReason(check({ start: 630, duration: 60 }), 'OVERLAP');
+    expectReason(check({ start: 720, duration: 60, blocked: true }), 'ROOM_BLOCKED');
+    expectReason(check({ start: 660, duration: 60 }), 'AVAILABLE');
+    expectReason(check({ start: 570, duration: 30 }), 'AVAILABLE');
   });
   test('bookings are unchanged after 0, 120 and 121 minute checks', () => {
     const bookings = [[600, 660]];
