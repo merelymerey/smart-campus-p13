@@ -42,13 +42,13 @@ team cycle: issue → branch → commits → pull request → review → tests.
 The change improves the message for a request longer than 120 minutes
 and adds regression tests for 0, 120 and 121 minutes. Booking decisions
 and booking data are unchanged.</p>
-<p><strong>Status when this report was built (1 December 2026, 16:30):
-NO MERGE yet.</strong> Pull request #4 is open and the <code>test</code>
-check is green. Bisakal Tomiris reviewed it at 15:55 with four comments,
-two of them questions, and I answered all four at 16:28. Her review is a
-“Comment” review, not an approval. <code>main</code> is protected, so
-the merge is not possible before a human approval. Sections 6 and 9 say
-exactly what is done and what is pending. Nothing below is invented.</p>
+<p><strong>Status when this report was built (1 December 2026, 17:15):
+MERGED.</strong> Bisakal Tomiris reviewed pull request #4 with four
+comments (15:55), I answered them (16:28), and she approved it (17:05).
+The <code>test</code> check was green, the review conversations were
+resolved, and the pull request was merged into the protected
+<code>main</code> at 17:08 as merge commit <code>23ad74e</code>. Issues
+#1 and #2 closed automatically. Nothing below is invented.</p>
 <table>
 <colgroup>
 <col style="width: 50%" />
@@ -82,7 +82,8 @@ class="uri">https://github.com/merelymerey/smart-campus-p13/pull/4</a></td>
 </tr>
 <tr>
 <td>Final (merge) commit</td>
-<td>pending: the pull request is not merged yet</td>
+<td><code>23ad74e</code> on <code>main</code> (merge of pull request #4,
+1 December 2026, 17:08)</td>
 </tr>
 <tr>
 <td>Team (pair)</td>
@@ -602,9 +603,18 @@ the frozen <code>BOOKINGS</code> after the three calls.</td>
 new commit was pushed; the head of the branch is still
 <code>01e1840</code> and the <code>test</code> check on it is green (109
 / 109).</p>
-<p><strong>Decision recorded by the reviewer:</strong> a “Comment”
-review. There is no approval, request for changes or rejection on the
-pull request yet, so the review gate is not satisfied (section 9).</p>
+<p><strong>Decision recorded by the reviewer:</strong> first a “Comment”
+review (15:55) with the four comments above; after the answers,
+<strong>Approve</strong> at 17:05. The approval was submitted without a
+text, so the justification is the comment thread: both questions were
+answered with existing tests and no change was requested.</p>
+<figure>
+<img src="shots/gh-pr-approved-merged.png" style="width:70.0%"
+alt="Pull request #4: resolved review conversations, the approval by Bisakal Tomiris and the merge." />
+<figcaption aria-hidden="true">Pull request #4: resolved review
+conversations, the approval by Bisakal Tomiris and the
+merge.</figcaption>
+</figure>
 <figure>
 <img src="shots/gh-pr-review.png" style="width:52.0%"
 alt="Pull request #4: the reviewer’s inline comments and the author’s answers." />
@@ -873,33 +883,77 @@ agent: stop the run, delete the sandbox, revoke the token</td>
 </tr>
 <tr>
 <td>Required tests pass and evidence is visible</td>
-<td>yes (109 / 109, CI <code>test</code> green)</td>
+<td>yes (109 / 109, CI <code>test</code> green on
+<code>01e1840</code>)</td>
 </tr>
 <tr>
 <td>Reviewer questions are answered</td>
-<td>yes: four comments, four answers (section 6)</td>
+<td>yes: four comments, four answers, conversations resolved</td>
 </tr>
 <tr>
 <td>Human reviewer approves before merge</td>
-<td><strong>pending</strong>: the review is a “Comment” review, not an
-approval</td>
+<td>yes: <code>Bisakal-Tomiris</code> approved at 17:05</td>
 </tr>
 <tr>
 <td>Decision</td>
-<td><strong>NO MERGE</strong> for now</td>
+<td><strong>MERGE</strong></td>
 </tr>
 </tbody>
 </table>
 <p><code>main</code> is protected: pull request required, one approving
 review, <code>test</code> check required, conversations resolved, rules
-also apply to administrators. GitHub shows the pull request as “blocked,
-review required”.</p>
-<p>Next steps: Bisakal Tomiris reads the answers and records her
-decision (approve or request changes); after an approval and a green
-check the pull request is merged, Issues #1 and #2 close automatically,
-and the final commit ID and history are added here. Separately, pull
-request #3 in <code>Bisakal-Tomiris/smart-campus-v2</code> waits for her
-review.</p>
+also apply to administrators. Until the approval GitHub showed the pull
+request as “blocked, review required”; after the approval and the
+resolved conversations it became mergeable and was merged with a merge
+commit.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>After the merge</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Merge commit</td>
+<td><code>23ad74e</code> “Merge pull request #4: improve the feedback
+for a duration above 120 minutes and add regression tests”</td>
+</tr>
+<tr>
+<td>History of <code>main</code></td>
+<td><code>a75c465</code> (baseline) → <code>5da0644</code> →
+<code>f09ed2a</code> → <code>01e1840</code> → <code>23ad74e</code></td>
+</tr>
+<tr>
+<td>Issues</td>
+<td>#1 and #2 closed automatically by the merge; #3 (npm audit) stays
+open in the backlog</td>
+</tr>
+<tr>
+<td>Tests on <code>main</code> after the merge</td>
+<td><code>npm test</code> 109 / 109, lint clean; CI run on
+<code>23ad74e</code>: success</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="shots/gh-issues-closed.png" style="width:70.0%"
+alt="Issue list after the merge: #1 and #2 closed." />
+<figcaption aria-hidden="true">Issue list after the merge: #1 and #2
+closed.</figcaption>
+</figure>
+<figure>
+<img src="shots/gh-main-history.png" style="width:70.0%"
+alt="Commit history of main after the merge." />
+<figcaption aria-hidden="true">Commit history of <code>main</code> after
+the merge.</figcaption>
+</figure>
+<p>Still open: pull request #3 in
+<code>Bisakal-Tomiris/smart-campus-v2</code> waits for her review.</p>
 <h1 id="evidence-matrix">10. Evidence matrix</h1>
 <table style="width:100%;">
 <colgroup>
@@ -926,8 +980,7 @@ review.</p>
 <td><code>fix/duration-feedback</code></td>
 <td><code>5da0644</code>, <code>01e1840</code></td>
 <td>#4</td>
-<td><code>Bisakal-Tomiris</code> (4 comments, answered; approval
-pending)</td>
+<td><code>Bisakal-Tomiris</code> (4 comments, answered; approved)</td>
 <td>before 94 / 94, after 109 / 109, CI green</td>
 </tr>
 <tr>
@@ -935,8 +988,7 @@ pending)</td>
 <td><code>fix/duration-feedback</code></td>
 <td><code>f09ed2a</code>, <code>01e1840</code></td>
 <td>#4</td>
-<td><code>Bisakal-Tomiris</code> (4 comments, answered; approval
-pending)</td>
+<td><code>Bisakal-Tomiris</code> (4 comments, answered; approved)</td>
 <td>15 new tests pass; 4 of 4 mutants detected</td>
 </tr>
 <tr>
@@ -949,7 +1001,8 @@ pending)</td>
 </tr>
 </tbody>
 </table>
-<p>Merge status: not merged.</p>
+<p>Merge status: merged into <code>main</code> as <code>23ad74e</code>;
+CI on <code>main</code> green.</p>
 <h1 id="reflection-what-collaboration-prevented-or-improved">11.
 Reflection — what collaboration prevented or improved</h1>
 <ul>
@@ -970,9 +1023,10 @@ Bisakal Tomiris asked whether 120 minutes still takes the normal branch
 and whether the bookings are checked after a rejected 121-minute call.
 Both were already tested, but I had to find the exact tests and point to
 them, which is the evidence a reader of the pull request needs.</li>
-<li><strong>What is still missing is the decision.</strong> The review
-has comments and answers but no approval, so the pull request stays open
-and the report says so instead of showing a merge.</li>
+<li><strong>The gate held until the decision was recorded.</strong> With
+comments and answers but no approval, GitHub kept the pull request
+blocked, even for me as the owner. It became mergeable only after her
+approval and after the conversations were resolved.</li>
 </ul>
 </body>
 </html>

@@ -1,0 +1,13 @@
+
+> smart-campus-availability@0.12.0 test
+> vitest run
+
+
+ RUN  v5.1.1 /Users/admin/Downloads/SE-Practice-13
+
+
+ Test Files  2 passed (2)
+      Tests  109 passed (109)
+   Start at  17:08:57
+   Duration  180ms (import 34%, tests 27%, transform 20%, worker 18%)
+

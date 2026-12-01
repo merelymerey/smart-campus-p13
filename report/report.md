@@ -10,11 +10,11 @@ one small change went through the whole team cycle: issue → branch → commits
 review → tests. The change improves the message for a request longer than 120 minutes and adds
 regression tests for 0, 120 and 121 minutes. Booking decisions and booking data are unchanged.
 
-**Status when this report was built (1 December 2026, 16:30): NO MERGE yet.** Pull request #4 is
-open and the `test` check is green. Bisakal Tomiris reviewed it at 15:55 with four comments, two of
-them questions, and I answered all four at 16:28. Her review is a "Comment" review, not an approval.
-`main` is protected, so the merge is not possible before a human approval. Sections 6 and 9 say
-exactly what is done and what is pending. Nothing below is invented.
+**Status when this report was built (1 December 2026, 17:15): MERGED.** Bisakal Tomiris reviewed
+pull request #4 with four comments (15:55), I answered them (16:28), and she approved it (17:05).
+The `test` check was green, the review conversations were resolved, and the pull request was merged
+into the protected `main` at 17:08 as merge commit `23ad74e`. Issues #1 and #2 closed
+automatically. Nothing below is invented.
 
 | | |
 |---|---|
@@ -23,7 +23,7 @@ exactly what is done and what is pending. Nothing below is invented.
 | Feature branch | `fix/duration-feedback`, commits `5da0644`, `f09ed2a`, `01e1840` |
 | Issues | #1 feedback for duration > 120, #2 regression test for 121 minutes, #3 npm audit advisory (backlog) |
 | Pull request | #4, <https://github.com/merelymerey/smart-campus-p13/pull/4> |
-| Final (merge) commit | pending: the pull request is not merged yet |
+| Final (merge) commit | `23ad74e` on `main` (merge of pull request #4, 1 December 2026, 17:08) |
 | Team (pair) | Bakhytzhan Merey, GitHub `merelymerey`: author of the change. Bisakal Tomiris, 24B031713, GitHub `Bisakal-Tomiris`: reviewer of pull request #4 and co-owner of Issue #2. |
 | AI tool | Claude Code CLI 2.1.333 (Anthropic). Working session: model `claude-fable-5-2`. Three headless read-only reviewer sessions (`claude -p`): model `claude-opus-5-5`. |
 | Other tools | Git, GitHub (issues, pull request, Actions, branch protection), GitHub CLI, Node 25.6.1 (CI: Node 22), Vitest 5.1.1, ESLint 9, Playwright |
@@ -181,8 +181,12 @@ I answered all four at 16:28. Her comments are quoted as written.
 Both questions were answered with a test that already exists, so no new commit was pushed; the
 head of the branch is still `01e1840` and the `test` check on it is green (109 / 109).
 
-**Decision recorded by the reviewer:** a "Comment" review. There is no approval, request for
-changes or rejection on the pull request yet, so the review gate is not satisfied (section 9).
+**Decision recorded by the reviewer:** first a "Comment" review (15:55) with the four comments
+above; after the answers, **Approve** at 17:05. The approval was submitted without a text, so the
+justification is the comment thread: both questions were answered with existing tests and no
+change was requested.
+
+![Pull request #4: resolved review conversations, the approval by Bisakal Tomiris and the merge.](shots/gh-pr-approved-merged.png){width=70%}
 
 ![Pull request #4: the reviewer's inline comments and the author's answers.](shots/gh-pr-review.png){width=52%}
 
@@ -233,29 +237,38 @@ Hypothetical; no background agent was run. Full text: `docs/08-background-agent-
 |---|---|
 | Issue is clear and linked to the pull request | yes (#1, #2 → #4) |
 | Diff is focused; no secrets or unrelated changes | yes (one code file, tests, contract text, evidence) |
-| Required tests pass and evidence is visible | yes (109 / 109, CI `test` green) |
-| Reviewer questions are answered | yes: four comments, four answers (section 6) |
-| Human reviewer approves before merge | **pending**: the review is a "Comment" review, not an approval |
-| Decision | **NO MERGE** for now |
+| Required tests pass and evidence is visible | yes (109 / 109, CI `test` green on `01e1840`) |
+| Reviewer questions are answered | yes: four comments, four answers, conversations resolved |
+| Human reviewer approves before merge | yes: `Bisakal-Tomiris` approved at 17:05 |
+| Decision | **MERGE** |
 
 `main` is protected: pull request required, one approving review, `test` check required,
-conversations resolved, rules also apply to administrators. GitHub shows the pull request as
-"blocked, review required".
+conversations resolved, rules also apply to administrators. Until the approval GitHub showed the
+pull request as "blocked, review required"; after the approval and the resolved conversations it
+became mergeable and was merged with a merge commit.
 
-Next steps: Bisakal Tomiris reads the answers and records her decision (approve or request
-changes); after an approval and a green check the pull request is merged, Issues #1 and #2 close
-automatically, and the final commit ID and history are added here. Separately, pull request #3 in
-`Bisakal-Tomiris/smart-campus-v2` waits for her review.
+| After the merge | Result |
+|---|---|
+| Merge commit | `23ad74e` "Merge pull request #4: improve the feedback for a duration above 120 minutes and add regression tests" |
+| History of `main` | `a75c465` (baseline) → `5da0644` → `f09ed2a` → `01e1840` → `23ad74e` |
+| Issues | #1 and #2 closed automatically by the merge; #3 (npm audit) stays open in the backlog |
+| Tests on `main` after the merge | `npm test` 109 / 109, lint clean; CI run on `23ad74e`: success |
+
+![Issue list after the merge: #1 and #2 closed.](shots/gh-issues-closed.png){width=70%}
+
+![Commit history of `main` after the merge.](shots/gh-main-history.png){width=70%}
+
+Still open: pull request #3 in `Bisakal-Tomiris/smart-campus-v2` waits for her review.
 
 # 10. Evidence matrix
 
 | Issue | Branch | Commits | Pull request | Reviewer | Test result |
 |---|---|---|---|---|---|
-| #1 feedback for duration > 120 | `fix/duration-feedback` | `5da0644`, `01e1840` | #4 | `Bisakal-Tomiris` (4 comments, answered; approval pending) | before 94 / 94, after 109 / 109, CI green |
-| #2 regression test for 121 minutes | `fix/duration-feedback` | `f09ed2a`, `01e1840` | #4 | `Bisakal-Tomiris` (4 comments, answered; approval pending) | 15 new tests pass; 4 of 4 mutants detected |
+| #1 feedback for duration > 120 | `fix/duration-feedback` | `5da0644`, `01e1840` | #4 | `Bisakal-Tomiris` (4 comments, answered; approved) | before 94 / 94, after 109 / 109, CI green |
+| #2 regression test for 121 minutes | `fix/duration-feedback` | `f09ed2a`, `01e1840` | #4 | `Bisakal-Tomiris` (4 comments, answered; approved) | 15 new tests pass; 4 of 4 mutants detected |
 | #3 npm audit advisory | none yet | none | none | none | not started (backlog) |
 
-Merge status: not merged.
+Merge status: merged into `main` as `23ad74e`; CI on `main` green.
 
 # 11. Reflection — what collaboration prevented or improved
 
@@ -271,5 +284,6 @@ Merge status: not merged.
   still takes the normal branch and whether the bookings are checked after a rejected 121-minute
   call. Both were already tested, but I had to find the exact tests and point to them, which is
   the evidence a reader of the pull request needs.
-- **What is still missing is the decision.** The review has comments and answers but no approval,
-  so the pull request stays open and the report says so instead of showing a merge.
+- **The gate held until the decision was recorded.** With comments and answers but no approval,
+  GitHub kept the pull request blocked, even for me as the owner. It became mergeable only after
+  her approval and after the conversations were resolved.

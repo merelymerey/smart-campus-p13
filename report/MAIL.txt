@@ -11,7 +11,7 @@ AI tool: Claude Code CLI 2.1.333 (Anthropic). Working session model claude-fable
 Public repository (source, tests, evidence, screenshots): https://github.com/merelymerey/smart-campus-p13
 Report, screenshots and this text: https://github.com/merelymerey/smart-campus-p13/tree/report
 Baseline commit: a75c465 (tag baseline-p13)
-Final commit: pending. Pull request #4 is not merged yet (see status below).
+Final commit: 23ad74e (merge of pull request #4 into main)
 
 Issues:
 #1 Improve feedback for an invalid duration above 120 minutes (owner merelymerey) https://github.com/merelymerey/smart-campus-p13/issues/1
@@ -20,13 +20,13 @@ Both have current behaviour, expected behaviour and acceptance criteria.
 
 Feature branch: fix/duration-feedback (commits 5da0644, f09ed2a, 01e1840)
 Pull request: https://github.com/merelymerey/smart-campus-p13/pull/4
-Human review: Bisakal Tomiris left four inline comments (two questions) on 1 December; all four are answered (report section 6). Her review is a "Comment" review; the approval is still pending.
+Human review: Bisakal Tomiris left four inline comments (two questions); all four are answered; she approved the pull request on 1 December (report section 6).
 
 Tests: baseline 94/94; after the change 109/109; lint clean; GitHub Actions check "test" green. Test table with expected and observed results: report section 4.
 AI review log: report section 7, evidence/07-ai-review/review-log.md
 Background-agent safeguards plan: report section 8, docs/08-background-agent-task.md
 
-Status: NO MERGE yet. The main branch is protected (pull request, one approval, green test check). The merge will be done after the teammate's approval.
+Status: MERGED. main is protected (pull request, one approval, green test check); pull request #4 was merged after the approval, Issues #1 and #2 closed, tests on main 109/109.
 
 Reflection: the issue kept the change small; the protected main branch stopped me from merging my own work; the AI test reviewer found a weak test that I had written; three AI claims were wrong, so every finding was verified before use.
 
