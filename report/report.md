@@ -1,6 +1,6 @@
 ---
 title: "Practice #13 — Team workflow: Git, issue tracking and code review"
-subtitle: "AI-Driven Software Engineering · Bakhytzhan Merey · 24B030999 · Tuesday 13:00–16:00 · 1 December 2026"
+subtitle: "AI-Driven Software Engineering · Group work: Bakhytzhan Merey (24B030999) and Bisakal Tomiris · Tuesday 13:00–16:00 · 1 December 2026"
 ---
 
 # Summary
@@ -11,7 +11,7 @@ review → tests. The change improves the message for a request longer than 120 
 regression tests for 0, 120 and 121 minutes. Booking decisions and booking data are unchanged.
 
 **Status when this report was built (1 December 2026, 15:21): NO MERGE yet.** Pull request #4 is
-open, the `test` check is green, and the review by my teammate is requested but not yet given.
+open, the `test` check is green, and the review by Bisakal Tomiris is requested but not yet given.
 `main` is protected, so the merge is not possible before a human approval. Sections 6 and 9 say
 exactly what is done and what is pending. Nothing below is invented.
 
@@ -23,14 +23,26 @@ exactly what is done and what is pending. Nothing below is invented.
 | Issues | #1 feedback for duration > 120, #2 regression test for 121 minutes, #3 npm audit advisory (backlog) |
 | Pull request | #4, <https://github.com/merelymerey/smart-campus-p13/pull/4> |
 | Final (merge) commit | pending: the pull request is not merged yet |
-| Team | author: Bakhytzhan Merey (`merelymerey`); reviewer: teammate, GitHub `Bisakal-Tomiris` |
+| Team (pair) | Bakhytzhan Merey, GitHub `merelymerey`: author of the change. Bisakal Tomiris, GitHub `Bisakal-Tomiris`: reviewer of pull request #4 and co-owner of Issue #2. |
 | AI tool | Claude Code CLI 2.1.333 (Anthropic). Working session: model `claude-fable-5-2`. Three headless read-only reviewer sessions (`claude -p`): model `claude-opus-5-5`. |
 | Other tools | Git, GitHub (issues, pull request, Actions, branch protection), GitHub CLI, Node 25.6.1 (CI: Node 22), Vitest 5.1.1, ESLint 9, Playwright |
 
 **How the work was done.** The AI agent operated the tools under my supervision: it prepared the
 repository, wrote the change and the tests, ran them and wrote the texts. I created the GitHub
-repository myself. The human review is my teammate's own work from their own account; the AI
-did not sign in as the teammate and did not write the review.
+repository myself. The human review is Bisakal Tomiris's own work from her own account; the AI
+did not sign in as her and did not write the review.
+
+# Team and roles
+
+The practice was done as a pair, with one author and one independent reviewer, as the slides ask.
+
+| Member | GitHub | Role | Recorded on GitHub |
+|---|---|---|---|
+| Bakhytzhan Merey | `merelymerey` | author: repository, issues, branch, commits, pull request, answers to the review | owner of the repository, author of Issues #1–#3 and pull request #4 |
+| Bisakal Tomiris | `Bisakal-Tomiris` | reviewer: reads the diff against the acceptance criteria, leaves comments and records the decision; co-owner of Issue #2 | collaborator with write access (invitation accepted on 1 December 2026), requested reviewer of pull request #4, assignee of Issue #2 |
+
+The reviewer's comments and decision are her own work from her own account. When this report was
+built they were not on the pull request yet (section 6), so they are not shown here.
 
 # 1. Task 1 — Repository and baseline
 
@@ -53,7 +65,7 @@ ESLint). It is not part of this change and is tracked as Issue #3.
 | Issue | Title | Owner | Labels | Status |
 |---|---|---|---|---|
 | #1 | Improve feedback for an invalid duration above 120 minutes | `merelymerey` | enhancement, validation-message, status: in progress | open, linked to PR #4 |
-| #2 | Add a regression test for a 121-minute request | `merelymerey` (the teammate is added as second owner once the invitation is accepted) | tests, status: in progress | open, linked to PR #4 |
+| #2 | Add a regression test for a 121-minute request | `merelymerey` and `Bisakal-Tomiris` | tests, status: in progress | open, linked to PR #4 |
 | #3 | npm audit: cross-spawn advisory in a development dependency | `merelymerey` | dependencies, status: backlog | open, triaged out of scope |
 
 **Issue #1.** Current behaviour: start 720, duration 121 → `Invalid input`, `TOO_LONG`, "Choose a
@@ -73,6 +85,8 @@ old message is restored; only test files change. It depends on #1 and both are i
 ![Issue list with owners, labels and the linked pull request.](shots/gh-issues-list.png){width=78%}
 
 ![Issue #1 with current behaviour, expected behaviour and acceptance criteria.](shots/gh-issue-1.png){width=62%}
+
+![Issue #2: both team members are assigned.](shots/gh-issue-2.png){width=62%}
 
 # 3. Task 3 — Branch and implementation
 
@@ -138,15 +152,16 @@ one). Each made 8 or 9 tests fail; the restored file passed.
 
 Pull request #4, `fix/duration-feedback` → `main`. The description has the problem, the changed
 files, before/after screenshots, the test table, risks and rollback, and "Closes #1. Closes #2."
-I am the author and I do not approve it myself; the review is requested from `Bisakal-Tomiris`.
+Bakhytzhan Merey is the author and does not approve it; the review is requested from Bisakal Tomiris (`Bisakal-Tomiris`).
 
-![Pull request #4: description, linked issues, commits and checks.](shots/gh-pr-conversation-top.png){width=70%}
+![Pull request #4: description, linked issues, commits, checks and the requested reviewer.](shots/gh-pr-conversation-top.png){width=70%}
 
 # 6. Task 6 — Human code review
 
-**Pending.** The teammate was invited to the repository at 15:18 and the review was requested.
+**Pending.** Bisakal Tomiris was invited to the repository at 15:18, accepted the invitation and is
+the requested reviewer of pull request #4.
 When this report was built there was no human review on the pull request yet, so there are no
-reviewer comments, author answers or decision to show. I will not write them on the teammate's
+reviewer comments, author answers or decision to show. I will not write them on her
 behalf. This section is to be completed with the two or more reviewer comments, my answers, any
 update of the branch and the decision.
 
@@ -206,7 +221,7 @@ Hypothetical; no background agent was run. Full text: `docs/08-background-agent-
 conversations resolved, rules also apply to administrators. GitHub shows the pull request as
 "blocked, review required".
 
-Next steps: the teammate accepts the invitation, reviews pull request #4 with at least two comments
+Next steps: Bisakal Tomiris reviews pull request #4 with at least two comments
 and records a decision; I answer and update the branch if needed; after approval and a green check
 the pull request is merged, Issues #1 and #2 close automatically, and the final commit ID and
 history are added here.
@@ -231,5 +246,5 @@ Merge status: not merged.
   tests would still pass if the message were deleted. I had written that test and believed it.
 - **AI review is useful and not sufficient.** It was right about four real weaknesses and wrong
   in three details. Checking each claim took minutes and is what made the findings usable.
-- **What is still missing is the human part.** Until my teammate has read the diff and decided,
+- **What is still missing is the human part.** Until Bisakal Tomiris has read the diff and decided,
   the cycle is not complete, and the report says so instead of showing a merge.
