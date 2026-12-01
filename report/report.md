@@ -1,6 +1,6 @@
 ---
 title: "Practice #13 — Team workflow: Git, issue tracking and code review"
-subtitle: "AI-Driven Software Engineering · Group work: Bakhytzhan Merey (24B030999) and Bisakal Tomiris · Tuesday 13:00–16:00 · 1 December 2026"
+subtitle: "AI-Driven Software Engineering · Group work: Bakhytzhan Merey (24B030999) and Bisakal Tomiris (24B031713) · Tuesday 13:00–16:00 · 1 December 2026"
 ---
 
 # Summary
@@ -23,7 +23,7 @@ exactly what is done and what is pending. Nothing below is invented.
 | Issues | #1 feedback for duration > 120, #2 regression test for 121 minutes, #3 npm audit advisory (backlog) |
 | Pull request | #4, <https://github.com/merelymerey/smart-campus-p13/pull/4> |
 | Final (merge) commit | pending: the pull request is not merged yet |
-| Team (pair) | Bakhytzhan Merey, GitHub `merelymerey`: author of the change. Bisakal Tomiris, GitHub `Bisakal-Tomiris`: reviewer of pull request #4 and co-owner of Issue #2. |
+| Team (pair) | Bakhytzhan Merey, GitHub `merelymerey`: author of the change. Bisakal Tomiris, 24B031713, GitHub `Bisakal-Tomiris`: reviewer of pull request #4 and co-owner of Issue #2. |
 | AI tool | Claude Code CLI 2.1.333 (Anthropic). Working session: model `claude-fable-5-2`. Three headless read-only reviewer sessions (`claude -p`): model `claude-opus-5-5`. |
 | Other tools | Git, GitHub (issues, pull request, Actions, branch protection), GitHub CLI, Node 25.6.1 (CI: Node 22), Vitest 5.1.1, ESLint 9, Playwright |
 
@@ -38,8 +38,8 @@ The practice was done as a pair, with one author and one independent reviewer, a
 
 | Member | GitHub | Role | Recorded on GitHub |
 |---|---|---|---|
-| Bakhytzhan Merey | `merelymerey` | author: repository, issues, branch, commits, pull request, answers to the review | owner of the repository, author of Issues #1–#3 and pull request #4 |
-| Bisakal Tomiris | `Bisakal-Tomiris` | reviewer: reads the diff against the acceptance criteria, leaves comments and records the decision; co-owner of Issue #2 | collaborator with write access (invitation accepted on 1 December 2026), requested reviewer of pull request #4, assignee of Issue #2 |
+| Bakhytzhan Merey, 24B030999 | `merelymerey` | author: repository, issues, branch, commits, pull request, answers to the review | owner of the repository, author of Issues #1–#3 and pull request #4 |
+| Bisakal Tomiris, 24B031713 | `Bisakal-Tomiris` | reviewer: reads the diff against the acceptance criteria, leaves comments and records the decision; co-owner of Issue #2 | collaborator with write access (invitation accepted on 1 December 2026), requested reviewer of pull request #4, assignee of Issue #2 |
 
 The reviewer's comments and decision are her own work from her own account. When this report was
 built they were not on the pull request yet (section 6), so they are not shown here.

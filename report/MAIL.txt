@@ -1,10 +1,10 @@
 To: b.azimkhanov@kbtu.kz
-Subject: AI-Driven Software Engineering Practice #14, Bakhytzhan Merey, 24B030999 (group work with Bisakal Tomiris)
+Subject: AI-Driven Software Engineering Practice #14, Bakhytzhan Merey, 24B030999 (group work with Bisakal Tomiris, 24B031713)
 
 (The slide of Practice work #13 gives "Practice #14" as the mail title, so the title follows the slide. The work is Practice #13: Git, issue tracking and code review.)
 
 Class time: Tuesday 13:00-16:00
-Team (pair): Bakhytzhan Merey, 24B030999 (author, GitHub merelymerey) and Bisakal Tomiris (reviewer, GitHub Bisakal-Tomiris)
+Team (pair): Bakhytzhan Merey, 24B030999 (author, GitHub merelymerey) and Bisakal Tomiris, 24B031713 (reviewer, GitHub Bisakal-Tomiris)
 
 AI tool: Claude Code CLI 2.1.333 (Anthropic). Working session model claude-fable-5-2; three read-only reviewer sessions (claude -p) with model claude-opus-5-5.
 
