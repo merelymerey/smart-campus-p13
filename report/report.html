@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Practice 13</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Practice #13 — Team workflow: Git, issue tracking and
+code review</h1>
+<p class="subtitle">AI-Driven Software Engineering · Bakhytzhan Merey ·
+24B030999 · Tuesday 13:00–16:00 · 1 December 2026</p>
+</header>
+<h1 id="summary">Summary</h1>
+<p>The Smart Campus Room Availability Checker from Practice #12 was
+moved into a new repository and one small change went through the whole
+team cycle: issue → branch → commits → pull request → review → tests.
+The change improves the message for a request longer than 120 minutes
+and adds regression tests for 0, 120 and 121 minutes. Booking decisions
+and booking data are unchanged.</p>
+<p><strong>Status when this report was built (1 December 2026, 15:21):
+NO MERGE yet.</strong> Pull request #4 is open, the <code>test</code>
+check is green, and the review by my teammate is requested but not yet
+given. <code>main</code> is protected, so the merge is not possible
+before a human approval. Sections 6 and 9 say exactly what is done and
+what is pending. Nothing below is invented.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<tbody>
+<tr>
+<td>Public repository</td>
+<td><a href="https://github.com/merelymerey/smart-campus-p13"
+class="uri">https://github.com/merelymerey/smart-campus-p13</a></td>
+</tr>
+<tr>
+<td>Baseline commit</td>
+<td><code>a75c465</code> (tag <code>baseline-p13</code>), branch
+<code>main</code></td>
+</tr>
+<tr>
+<td>Feature branch</td>
+<td><code>fix/duration-feedback</code>, commits <code>5da0644</code>,
+<code>f09ed2a</code>, <code>01e1840</code></td>
+</tr>
+<tr>
+<td>Issues</td>
+<td>#1 feedback for duration &gt; 120, #2 regression test for 121
+minutes, #3 npm audit advisory (backlog)</td>
+</tr>
+<tr>
+<td>Pull request</td>
+<td>#4, <a href="https://github.com/merelymerey/smart-campus-p13/pull/4"
+class="uri">https://github.com/merelymerey/smart-campus-p13/pull/4</a></td>
+</tr>
+<tr>
+<td>Final (merge) commit</td>
+<td>pending: the pull request is not merged yet</td>
+</tr>
+<tr>
+<td>Team</td>
+<td>author: Bakhytzhan Merey (<code>merelymerey</code>); reviewer:
+teammate, GitHub <code>Bisakal-Tomiris</code></td>
+</tr>
+<tr>
+<td>AI tool</td>
+<td>Claude Code CLI 2.1.333 (Anthropic). Working session: model
+<code>claude-fable-5-2</code>. Three headless read-only reviewer
+sessions (<code>claude -p</code>): model
+<code>claude-opus-5-5</code>.</td>
+</tr>
+<tr>
+<td>Other tools</td>
+<td>Git, GitHub (issues, pull request, Actions, branch protection),
+GitHub CLI, Node 25.6.1 (CI: Node 22), Vitest 5.1.1, ESLint 9,
+Playwright</td>
+</tr>
+</tbody>
+</table>
+<p><strong>How the work was done.</strong> The AI agent operated the
+tools under my supervision: it prepared the repository, wrote the change
+and the tests, ran them and wrote the texts. I created the GitHub
+repository myself. The human review is my teammate’s own work from their
+own account; the AI did not sign in as the teammate and did not write
+the review.</p>
+<h1 id="task-1-repository-and-baseline">1. Task 1 — Repository and
+baseline</h1>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Item</th>
+<th>Recorded value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source</td>
+<td>Practice #12 final project
+(<code>merelymerey/smart-campus-p12</code>, tag <code>final-p12</code>):
+<code>code-based/</code> moved to the repository root,
+<code>contract/</code> next to it</td>
+</tr>
+<tr>
+<td>Only edit to the copied code</td>
+<td>the path <code>../contract/</code> → <code>./contract/</code></td>
+</tr>
+<tr>
+<td>Frozen files</td>
+<td><code>validation.js</code>, <code>booking.test.js</code>,
+<code>data.js</code>: SHA-256 identical to Practice #12
+(<code>evidence/01-baseline-record.txt</code>)</td>
+</tr>
+<tr>
+<td>README</td>
+<td>setup (<code>npm ci</code>), test (<code>npm test</code>,
+<code>npm run lint</code>), run (<code>npm run serve</code>), team
+workflow</td>
+</tr>
+<tr>
+<td><code>.gitignore</code></td>
+<td><code>node_modules/</code>, tool caches, logs, <code>.env*</code>,
+<code>*.pem</code>, <code>*.key</code>, editor and OS files</td>
+</tr>
+<tr>
+<td>Secrets and generated files</td>
+<td><code>git check-ignore</code> confirms <code>node_modules</code>,
+<code>.env</code>, <code>.DS_Store</code> are ignored; no tracked file
+matches them; a pattern scan for keys, tokens and passwords finds only
+documentation lines</td>
+</tr>
+<tr>
+<td>Baseline tests</td>
+<td><code>npm test</code>: 94 / 94 passed; ESLint clean; CI run on
+<code>main</code> green</td>
+</tr>
+<tr>
+<td>Baseline commit ID</td>
+<td><code>a75c465633a2e3b5c1c1559e763ab89264d15fff</code>, tag
+<code>baseline-p13</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>npm audit</code> on the baseline reports one advisory in a
+development dependency (<code>cross-spawn</code>, through ESLint). It is
+not part of this change and is tracked as Issue #3.</p>
+<h1 id="task-2-issues">2. Task 2 — Issues</h1>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Issue</th>
+<th>Title</th>
+<th>Owner</th>
+<th>Labels</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>#1</td>
+<td>Improve feedback for an invalid duration above 120 minutes</td>
+<td><code>merelymerey</code></td>
+<td>enhancement, validation-message, status: in progress</td>
+<td>open, linked to PR #4</td>
+</tr>
+<tr>
+<td>#2</td>
+<td>Add a regression test for a 121-minute request</td>
+<td><code>merelymerey</code> (the teammate is added as second owner once
+the invitation is accepted)</td>
+<td>tests, status: in progress</td>
+<td>open, linked to PR #4</td>
+</tr>
+<tr>
+<td>#3</td>
+<td>npm audit: cross-spawn advisory in a development dependency</td>
+<td><code>merelymerey</code></td>
+<td>dependencies, status: backlog</td>
+<td>open, triaged out of scope</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Issue #1.</strong> Current behaviour: start 720, duration 121
+→ <code>Invalid input</code>, <code>TOO_LONG</code>, “Choose a duration
+of 120 minutes or less.” Expected: same decision and reason code,
+message “Duration is 121 minutes, but the maximum is 120. Enter a
+duration from 1 to 120 minutes.” Acceptance criteria: the message names
+the requested duration, the maximum and the range;
+<code>available</code>, reason code and decision do not change; other
+messages and the rule order do not change; <code>validation.js</code>,
+<code>booking.test.js</code>, <code>data.js</code> and the bookings are
+untouched; text is shown with <code>textContent</code>; contract files
+updated; tests and lint pass.</p>
+<p><strong>Issue #2.</strong> Current behaviour: the 121-minute test
+reads its expected message from the same contract file as the code.
+Expected: a regression block with the results written out. Acceptance
+criteria: 121 → <code>TOO_LONG</code> with the exact message; 120 →
+<code>AVAILABLE</code>; 0 → <code>INVALID_DURATION</code>; overlap,
+blocked room and adjacent intervals as before; bookings unchanged; the
+tests fail when the old message is restored; only test files change. It
+depends on #1 and both are in one pull request.</p>
+<figure>
+<img src="shots/gh-issues-list.png" style="width:78.0%"
+alt="Issue list with owners, labels and the linked pull request." />
+<figcaption aria-hidden="true">Issue list with owners, labels and the
+linked pull request.</figcaption>
+</figure>
+<figure>
+<img src="shots/gh-issue-1.png" style="width:62.0%"
+alt="Issue #1 with current behaviour, expected behaviour and acceptance criteria." />
+<figcaption aria-hidden="true">Issue #1 with current behaviour, expected
+behaviour and acceptance criteria.</figcaption>
+</figure>
+<h1 id="task-3-branch-and-implementation">3. Task 3 — Branch and
+implementation</h1>
+<p>Branch <code>fix/duration-feedback</code> was made from
+<code>baseline-p13</code>. Nothing was pushed to <code>main</code>.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Commit</th>
+<th>Message (first line)</th>
+<th>Issue</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>5da0644</code></td>
+<td>Say what was requested and what is allowed when a duration is over
+120 minutes</td>
+<td>Refs #1</td>
+</tr>
+<tr>
+<td><code>f09ed2a</code></td>
+<td>Add regression tests for durations of 0, 120 and 121 minutes</td>
+<td>Refs #2</td>
+</tr>
+<tr>
+<td><code>01e1840</code></td>
+<td>Address the AI review: fill {duration} for TOO_LONG only, strengthen
+four tests</td>
+<td>Refs #1, #2</td>
+</tr>
+</tbody>
+</table>
+<p>The code change is in <code>contract.js</code> only: the
+<code>TOO_LONG</code> text gets a <code>{duration}</code> placeholder
+and <code>result()</code> fills in the requested duration for that
+reason code. <code>validation.js</code> (the rule engine),
+<code>data.js</code> (the fictional booking), <code>app.js</code> and
+<code>index.html</code> are not in the diff.</p>
+<p>Order of work, stated plainly: the change was prepared locally while
+the GitHub repository did not exist yet. The issue texts were written
+first, the issues were created on GitHub at 15:15, and the commits were
+made after that, so every commit refers to an existing issue.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Before</th>
+<th>After</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img src="shots/before-121-message.png" style="width:95.0%" /></td>
+<td><img src="shots/after-121-message.png" style="width:95.0%" /></td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="shots/after-121-minutes.png" style="width:66.0%"
+alt="After: the whole page for start 720, duration 121." />
+<figcaption aria-hidden="true">After: the whole page for start 720,
+duration 121.</figcaption>
+</figure>
+<h1 id="task-4-tests">4. Task 4 — Tests</h1>
+<p>Commands: <code>npm test</code> (Vitest) and
+<code>npm run lint</code>. Logs: <code>evidence/01-*</code>,
+<code>evidence/04-*</code>, <code>evidence/09-*</code> in the
+repository.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Run</th>
+<th>Expected</th>
+<th>Observed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Baseline (<code>baseline-p13</code>)</td>
+<td>all pass</td>
+<td>94 / 94 passed, lint clean</td>
+</tr>
+<tr>
+<td>After the text change, before the tests were updated</td>
+<td>the tests that pin the old text fail</td>
+<td>4 failed, 90 passed (saved as a failure log)</td>
+</tr>
+<tr>
+<td>After commit <code>f09ed2a</code></td>
+<td>all pass</td>
+<td>104 / 104 passed, lint clean</td>
+</tr>
+<tr>
+<td>After the review fixes, commit <code>01e1840</code></td>
+<td>all pass</td>
+<td>109 / 109 passed, lint clean</td>
+</tr>
+<tr>
+<td>GitHub Actions, job <code>test</code>, on the pull request</td>
+<td>green</td>
+<td>passed</td>
+</tr>
+</tbody>
+</table>
+<p>Unit tests, supplied current time 540 (09:00):</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Case</th>
+<th>Input</th>
+<th>Expected</th>
+<th>Observed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Duration 0</td>
+<td>start 720, duration 0</td>
+<td><code>INVALID_DURATION</code>, “Duration must be greater than
+zero.”</td>
+<td>as expected</td>
+</tr>
+<tr>
+<td>Duration 120</td>
+<td>start 720, duration 120</td>
+<td><code>AVAILABLE</code></td>
+<td>as expected</td>
+</tr>
+<tr>
+<td>Duration 121</td>
+<td>start 720, duration 121</td>
+<td><code>TOO_LONG</code>, Invalid input, new message with 121</td>
+<td>as expected</td>
+</tr>
+<tr>
+<td>Durations 122, 180, 719</td>
+<td>start 720</td>
+<td><code>TOO_LONG</code>, message shows the same number</td>
+<td>as expected</td>
+</tr>
+<tr>
+<td>Typed text ” 121 “,”121.0”, “1.21e2”</td>
+<td>start 720</td>
+<td>shown as 121</td>
+<td>as expected</td>
+</tr>
+<tr>
+<td>Text that is not a number</td>
+<td>“121abc”, “<b>121</b>”</td>
+<td><code>INVALID_INPUT</code>, text never shown</td>
+<td>as expected</td>
+</tr>
+<tr>
+<td>Overlap</td>
+<td>start 630, duration 60</td>
+<td><code>OVERLAP</code></td>
+<td>as expected</td>
+</tr>
+<tr>
+<td>Blocked room</td>
+<td>start 720, duration 60, blocked</td>
+<td><code>ROOM_BLOCKED</code></td>
+<td>as expected</td>
+</tr>
+<tr>
+<td>Adjacent intervals</td>
+<td>660 + 60 and 570 + 30</td>
+<td><code>AVAILABLE</code></td>
+<td>as expected</td>
+</tr>
+<tr>
+<td>Bookings after the checks</td>
+<td>—</td>
+<td>still <code>[[600, 660]]</code></td>
+<td>as expected</td>
+</tr>
+</tbody>
+</table>
+<p>The same cases were run on the real page in a browser, before and
+after (<code>evidence/04-ui-checks.md</code>): only the 121-minute
+message differs, and the booking list shows “10:00–11:00” after every
+check.</p>
+<p>Mutation check of the new tests
+(<code>evidence/04-mutation-check.txt</code>): four temporary wrong
+versions of <code>contract.js</code> (old text restored, placeholder not
+filled, limit shown as 121, duration minus one). Each made 8 or 9 tests
+fail; the restored file passed.</p>
+<h1 id="task-5-pull-request">5. Task 5 — Pull request</h1>
+<p>Pull request #4, <code>fix/duration-feedback</code> →
+<code>main</code>. The description has the problem, the changed files,
+before/after screenshots, the test table, risks and rollback, and
+“Closes #1. Closes #2.” I am the author and I do not approve it myself;
+the review is requested from <code>Bisakal-Tomiris</code>.</p>
+<figure>
+<img src="shots/gh-pr-conversation-top.png" style="width:70.0%"
+alt="Pull request #4: description, linked issues, commits and checks." />
+<figcaption aria-hidden="true">Pull request #4: description, linked
+issues, commits and checks.</figcaption>
+</figure>
+<h1 id="task-6-human-code-review">6. Task 6 — Human code review</h1>
+<p><strong>Pending.</strong> The teammate was invited to the repository
+at 15:18 and the review was requested. When this report was built there
+was no human review on the pull request yet, so there are no reviewer
+comments, author answers or decision to show. I will not write them on
+the teammate’s behalf. This section is to be completed with the two or
+more reviewer comments, my answers, any update of the branch and the
+decision.</p>
+<h1 id="task-7-simulated-ai-agent-review">7. Task 7 — Simulated AI-agent
+review</h1>
+<p>Three reviewer roles, each a separate read-only session (tools: Read,
+Grep, Glob; no editing, no commands). Prompts and unedited answers:
+<code>evidence/07-ai-review/</code>. All three recommended “approve”.
+Every finding was checked against the code or with a reproducible run
+before it was accepted.</p>
+<table>
+<colgroup>
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+</colgroup>
+<thead>
+<tr>
+<th>ID</th>
+<th>Role</th>
+<th>Severity</th>
+<th>File / line</th>
+<th>Finding</th>
+<th>Verification</th>
+<th>Class</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S1</td>
+<td>security</td>
+<td>info</td>
+<td><code>contract.js:83-84</code>, <code>app.js:47</code></td>
+<td>Only a validated whole number reaches the message; shown with
+<code>textContent</code></td>
+<td>script over 313,255 <code>TOO_LONG</code> results: range 121…1439,
+no bad text</td>
+<td>confirmed</td>
+<td>none</td>
+</tr>
+<tr>
+<td>S2 / P1</td>
+<td>security, performance</td>
+<td>low</td>
+<td><code>contract.js:62-66</code></td>
+<td><code>{duration}</code> was replaced for every reason code</td>
+<td>temporary mutant showed “Duration undefined must be…”</td>
+<td>confirmed</td>
+<td>fixed in <code>01e1840</code></td>
+</tr>
+<tr>
+<td>S3</td>
+<td>security</td>
+<td>info</td>
+<td>diff</td>
+<td>no secrets, dependencies or network access</td>
+<td><code>git diff --stat</code>, <code>grep</code></td>
+<td>confirmed</td>
+<td>none</td>
+</tr>
+<tr>
+<td>S4</td>
+<td>security</td>
+<td>info</td>
+<td><code>contract.js:87</code></td>
+<td>bookings stay read-only</td>
+<td>tests and browser list</td>
+<td>confirmed</td>
+<td>none</td>
+</tr>
+<tr>
+<td>S5</td>
+<td>security</td>
+<td>info</td>
+<td>raw reviewer files</td>
+<td>“might contain” paths or tokens</td>
+<td><code>grep</code>: none in the named files</td>
+<td>unsupported</td>
+<td>my own check found a local path in three test logs; replaced</td>
+</tr>
+<tr>
+<td>P2, P3</td>
+<td>performance</td>
+<td>info</td>
+<td><code>contract.js:65, 87-93</code></td>
+<td>no regular expression; engine called once</td>
+<td>read the code; spy test</td>
+<td>confirmed</td>
+<td>none</td>
+</tr>
+<tr>
+<td>P4</td>
+<td>performance</td>
+<td>info</td>
+<td><code>contract.js</code></td>
+<td>file grows “about 60 bytes”</td>
+<td>measured 4163 → 4478 bytes (+315)</td>
+<td>figure unsupported</td>
+<td>none</td>
+</tr>
+<tr>
+<td>P5</td>
+<td>performance</td>
+<td>info</td>
+<td><code>contract.test.js</code></td>
+<td>boundary tests present “at :227-233”</td>
+<td>they are at 232-238</td>
+<td>line reference unsupported</td>
+<td>none</td>
+</tr>
+<tr>
+<td>T1</td>
+<td>tests</td>
+<td>low</td>
+<td><code>contract.test.js:26-30</code></td>
+<td>helper reads the same template as the code</td>
+<td>read the helper</td>
+<td>confirmed</td>
+<td>comment added</td>
+</tr>
+<tr>
+<td>T2</td>
+<td>tests</td>
+<td>low</td>
+<td><code>contract.test.js:214-225</code></td>
+<td>test passed with <code>TOO_LONG</code> deleted</td>
+<td>temporary mutant: test still passed</td>
+<td>confirmed</td>
+<td>fixed; the mutant now fails</td>
+</tr>
+<tr>
+<td>T3, T6</td>
+<td>tests</td>
+<td>low, info</td>
+<td><code>contract.test.js:201-205, 226-231</code></td>
+<td>only reason code asserted</td>
+<td>read the tests</td>
+<td>confirmed</td>
+<td>full result asserted</td>
+</tr>
+<tr>
+<td>T4</td>
+<td>tests</td>
+<td>low</td>
+<td>no test</td>
+<td>typed text → message untested</td>
+<td>script</td>
+<td>confirmed</td>
+<td>two tests added</td>
+</tr>
+<tr>
+<td>T5</td>
+<td>tests</td>
+<td>info</td>
+<td><code>CONTRACT.md:66</code>, <code>test-cases.json:9</code></td>
+<td>two contract texts kept by hand</td>
+<td>compared by eye</td>
+<td>confirmed</td>
+<td>none now</td>
+</tr>
+</tbody>
+</table>
+<p>The AI reviewers were wrong in three details (S5, the size in P4, a
+line number in P5). That is why no AI claim was accepted without a
+check, and why the AI review does not count as an approval.</p>
+<h1 id="task-8-background-agent-task-and-safeguards-design">8. Task 8 —
+Background-agent task and safeguards (design)</h1>
+<p>Hypothetical; no background agent was run. Full text:
+<code>docs/08-background-agent-task.md</code>.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Task</td>
+<td>close Issue #2: add the 121-minute regression block to
+<code>contract.test.js</code> with literal expected texts</td>
+</tr>
+<tr>
+<td>Allowed files</td>
+<td>edit <code>contract.test.js</code> only; read the whole
+repository</td>
+</tr>
+<tr>
+<td>Forbidden files</td>
+<td><code>validation.js</code>, <code>booking.test.js</code>,
+<code>data.js</code>, <code>contract.js</code>, <code>contract/</code>,
+<code>package*.json</code>, <code>.github/</code>,
+<code>AGENTS.md</code></td>
+</tr>
+<tr>
+<td>Commands</td>
+<td><code>npm ci</code>, <code>npm test</code>,
+<code>npm run lint</code>, read-only Git, commit and push to its own
+branch, open a draft pull request</td>
+</tr>
+<tr>
+<td>Runtime and sandbox</td>
+<td>Node 22 in a throw-away container with a fresh clone; network only
+to the npm registry and this repository; at most 15 minutes and 30 tool
+calls</td>
+</tr>
+<tr>
+<td>Forbidden</td>
+<td>secrets and personal tokens, production or campus systems,
+deployment, installing packages, force push, push or merge to
+<code>main</code>, approving its own pull request</td>
+</tr>
+<tr>
+<td>Must return</td>
+<td>branch <code>test/duration-121-regression</code>, the diff, lint and
+test logs, the failing “old text restored” run, a pull request with
+“Closes #2”</td>
+</tr>
+<tr>
+<td>Human approval</td>
+<td>a teammate reads the diff, reruns the tests and the mutation check,
+then approves; branch protection requires one approval and a green
+<code>test</code> check, also for administrators</td>
+</tr>
+<tr>
+<td>Rollback</td>
+<td>before merge: close the pull request, delete the branch; after
+merge: revert the merge commit through a new pull request; misbehaving
+agent: stop the run, delete the sandbox, revoke the token</td>
+</tr>
+</tbody>
+</table>
+<h1 id="task-9-merge-gate">9. Task 9 — Merge gate</h1>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Gate</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Issue is clear and linked to the pull request</td>
+<td>yes (#1, #2 → #4)</td>
+</tr>
+<tr>
+<td>Diff is focused; no secrets or unrelated changes</td>
+<td>yes (one code file, tests, contract text, evidence)</td>
+</tr>
+<tr>
+<td>Required tests pass and evidence is visible</td>
+<td>yes (109 / 109, CI <code>test</code> green)</td>
+</tr>
+<tr>
+<td>Reviewer questions are answered</td>
+<td>pending: no human review yet</td>
+</tr>
+<tr>
+<td>Human reviewer approves before merge</td>
+<td><strong>pending</strong></td>
+</tr>
+<tr>
+<td>Decision</td>
+<td><strong>NO MERGE</strong> for now</td>
+</tr>
+</tbody>
+</table>
+<p><code>main</code> is protected: pull request required, one approving
+review, <code>test</code> check required, conversations resolved, rules
+also apply to administrators. GitHub shows the pull request as “blocked,
+review required”.</p>
+<p>Next steps: the teammate accepts the invitation, reviews pull request
+#4 with at least two comments and records a decision; I answer and
+update the branch if needed; after approval and a green check the pull
+request is merged, Issues #1 and #2 close automatically, and the final
+commit ID and history are added here.</p>
+<h1 id="evidence-matrix">10. Evidence matrix</h1>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th>Issue</th>
+<th>Branch</th>
+<th>Commits</th>
+<th>Pull request</th>
+<th>Reviewer</th>
+<th>Test result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>#1 feedback for duration &gt; 120</td>
+<td><code>fix/duration-feedback</code></td>
+<td><code>5da0644</code>, <code>01e1840</code></td>
+<td>#4</td>
+<td><code>Bisakal-Tomiris</code> (requested, pending)</td>
+<td>before 94 / 94, after 109 / 109, CI green</td>
+</tr>
+<tr>
+<td>#2 regression test for 121 minutes</td>
+<td><code>fix/duration-feedback</code></td>
+<td><code>f09ed2a</code>, <code>01e1840</code></td>
+<td>#4</td>
+<td><code>Bisakal-Tomiris</code> (requested, pending)</td>
+<td>15 new tests pass; 4 of 4 mutants detected</td>
+</tr>
+<tr>
+<td>#3 npm audit advisory</td>
+<td>none yet</td>
+<td>none</td>
+<td>none</td>
+<td>none</td>
+<td>not started (backlog)</td>
+</tr>
+</tbody>
+</table>
+<p>Merge status: not merged.</p>
+<h1 id="reflection-what-collaboration-prevented-or-improved">11.
+Reflection — what collaboration prevented or improved</h1>
+<ul>
+<li><strong>The issue kept the change small.</strong> Writing “decision
+and reason code must not change” before coding gave the review something
+exact to check, and the tests pin it.</li>
+<li><strong>The branch and the protected <code>main</code> removed a
+shortcut.</strong> I cannot merge my own work, even as the repository
+owner. A wrong message would stay on a branch.</li>
+<li><strong>A second reader finds what the author does not.</strong> The
+test reviewer showed that one of my new tests would still pass if the
+message were deleted. I had written that test and believed it.</li>
+<li><strong>AI review is useful and not sufficient.</strong> It was
+right about four real weaknesses and wrong in three details. Checking
+each claim took minutes and is what made the findings usable.</li>
+<li><strong>What is still missing is the human part.</strong> Until my
+teammate has read the diff and decided, the cycle is not complete, and
+the report says so instead of showing a merge.</li>
+</ul>
+</body>
+</html>
