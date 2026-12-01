@@ -44,11 +44,14 @@ The practice was done as a pair, with one author and one independent reviewer, a
 
 The reviewer's comments are her own work from her own account and are quoted in section 6.
 
-**Rotation of roles.** The slides ask the pair to rotate author and reviewer. The second half, my
-review of a change by Bisakal Tomiris in her repository
-`Bisakal-Tomiris/smart-campus-availability-checker`, is not done: when this report was built that
-repository had one commit on `main` and no issue, branch or pull request, so there was nothing to
-review. No review of her work is shown or claimed here.
+**Second repository.** The same change was also prepared for my teammate's repository
+<https://github.com/Bisakal-Tomiris/smart-campus-v2>, where I am a collaborator. There I created
+Issues #1 and #2 (owner: Bisakal Tomiris) and opened pull request #3 from `fix/duration-feedback`,
+with review requested from her as the repository owner. I left review notes with three inline
+points on that pull request, but as its author I can only comment, not approve. So the roles were
+not rotated: I am the author in both repositories and Bisakal Tomiris is the reviewer in both.
+Pull request #3 was open and not reviewed by her when this report was built. Its two commits are
+named `p1` and `p2`, which the pull request description records as a weakness.
 
 # 1. Task 1 — Repository and baseline
 
@@ -241,8 +244,8 @@ conversations resolved, rules also apply to administrators. GitHub shows the pul
 
 Next steps: Bisakal Tomiris reads the answers and records her decision (approve or request
 changes); after an approval and a green check the pull request is merged, Issues #1 and #2 close
-automatically, and the final commit ID and history are added here. Separately, when her repository
-has a pull request, I review it as the second half of the role rotation.
+automatically, and the final commit ID and history are added here. Separately, pull request #3 in
+`Bisakal-Tomiris/smart-campus-v2` waits for her review.
 
 # 10. Evidence matrix
 
